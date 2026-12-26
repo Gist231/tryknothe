@@ -17,9 +17,9 @@ Wrzuć plik PDF do właściwego folderu, np. `public/arkusze/podstawa/proste/`. 
 
 Odhaczone arkusze pamięta tylko przeglądarka danej osoby (`arkusze-zrobione` w localStorage).
 
-## Licznik do matury
+## Timer do matury
 
-Daty są w tablicy `EXAMS` w `public/index.html`. Po ostatniej dacie licznik sam znika. Na kolejny rok wpisz nowe daty z komunikatu CKE.
+Daty i godziny są w tablicy `EXAMS` w `public/index.html`. Po ostatnim egzaminie timer sam znika. Na kolejny rok wpisz nowe terminy z komunikatu CKE.
 
 ## Uruchomienie na Cloudflare
 

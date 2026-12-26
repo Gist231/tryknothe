@@ -31,7 +31,16 @@ main section:focus{outline:0}
 .hi .des{margin:0 0 28px}
 .des a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .des a:hover{color:var(--acc)}
-.hi .note+.note{margin-top:4px}
+.timer{position:relative;container-type:inline-size;width:min(100%,530px);aspect-ratio:530/176;margin-top:44px;background:var(--bg)}
+.timer svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;overflow:visible}
+#t-co{position:absolute;left:5.5cqw;top:4cqw;font:max(15px,3.6cqw)/1.3 Mynerve,cursive}
+.cyf{position:absolute;inset:auto 5.5cqw 3.6cqw;display:flex;justify-content:space-between;font:12.4cqw/1 Mynerve,cursive}
+.cyf.txt{font-size:7.4cqw;bottom:9cqw}
+.cyf>span{display:grid;justify-items:center;gap:1cqw}
+.cyf b{display:flex;font-weight:400}
+.cyf i{font-style:normal;width:.62em;text-align:center}
+.cyf small{font:max(12px,2.7cqw)/1.2 Inter,system-ui,sans-serif;color:var(--soft)}
+.cyf u{text-decoration:none;color:var(--acc)}
 .u{position:relative;display:inline-block}
 .u svg{position:absolute;left:-2%;top:88%;width:104%;height:.28em;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;overflow:visible}
 .dirs{list-style:none;margin:36px 0 32px;padding:0}
@@ -123,7 +132,7 @@ details ol{padding-left:20px;margin:0 0 8px}
 #askf{display:flex;gap:16px;margin-top:20px}
 #askf input,#code{flex:1;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:16px Inter,sans-serif;padding:8px 0;min-height:44px;border-radius:0}
 @media(max-width:1200px){.a-tha,.a-cube,.f3,.f4{display:none}}
-@media(max-width:860px){.hi{padding-bottom:300px}.a-par{width:230px;left:-6px;top:auto;bottom:24px}.a-cube{display:block;width:110px;left:auto;right:28px;top:auto;bottom:150px}.f1{left:auto;right:20px;top:auto;bottom:40px}.art span{font-size:19px}.a-sin,.f2{display:none}}
+@media(max-width:860px){.timer{margin-top:310px}.a-par{width:230px;left:-6px;top:auto;bottom:calc(min(92vw,530px)*.332 + 64px)}.a-cube{display:block;width:110px;left:auto;right:28px;top:auto;bottom:calc(min(92vw,530px)*.332 + 190px)}.f1{left:auto;right:20px;top:auto;bottom:calc(min(92vw,530px)*.332 + 80px)}.art span{font-size:19px}.a-sin,.f2{display:none}}
 @media(max-width:600px){.dirs li{display:block;margin-bottom:14px}.dirs a{display:inline-flex;min-height:44px}.dirs span{display:block;margin-top:-4px}}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:48px}}
 @media(max-width:600px){.keys button{min-width:40px;padding:0 8px}.task{grid-template-columns:minmax(0,1fr)}.task .btn{justify-self:start}}
@@ -154,8 +163,9 @@ details ol{padding-left:20px;margin:0 0 8px}
 </ul>
 <p class="des">Nie widzisz tej funkcji? Wrzuć wzór do <a href="https://www.desmos.com/calculator?lang=pl" target="_blank" rel="noopener">Desmosa<span class="sr"> (otwiera się w nowej karcie)</span></a> i zobacz, jak wygląda. Mega sprawa. <span class="note">To osobna, zewnętrzna strona.</span></p>
 <p class="note">Arkusze są nieoficjalne, CKE nie ma z nimi nic wspólnego. Pomoc w zadaniu działa na hasło.</p>
-<p class="note" id="dni" hidden></p>
 </div>
+<div class="timer" id="timer" hidden><svg viewBox="0 0 530 176" aria-hidden="true"><path d="M0.9 8.9Q9.5 8.7 13.6 8.6Q17.6 8.5 21.7 8.4Q25.8 8.2 30.1 8.2Q34.4 8.1 39.0 8.1Q43.7 8.1 48.4 8.1Q53.2 8.1 57.9 8.1Q62.7 8.1 67.3 8.1Q71.9 8.1 76.4 8.1Q80.9 8.0 85.3 8.0Q89.7 7.9 94.1 7.9Q98.5 7.8 103.0 7.8Q107.4 7.8 112.0 7.8Q116.5 7.9 121.0 8.0Q125.6 8.2 130.2 8.3Q134.7 8.5 139.2 8.6Q143.8 8.6 148.2 8.4Q152.6 8.3 156.9 7.9Q161.2 7.6 165.4 7.3Q169.7 6.9 174.1 6.8Q178.6 6.6 183.1 6.6Q187.6 6.7 192.1 6.9Q196.6 7.1 201.2 7.3Q205.7 7.4 210.2 7.5Q214.7 7.6 219.3 7.4Q223.9 7.3 228.5 7.1Q233.1 6.9 237.7 6.6Q242.4 6.4 246.9 6.3Q251.5 6.2 255.9 6.2Q260.4 6.2 264.8 6.3Q269.2 6.4 273.5 6.5Q277.9 6.5 282.4 6.6Q286.8 6.6 291.4 6.6Q295.9 6.6 300.5 6.6Q305.2 6.6 309.8 6.6Q314.4 6.7 319.0 6.6Q323.5 6.6 327.9 6.5Q332.3 6.4 336.6 6.2Q340.9 6.0 345.2 5.8Q349.4 5.6 353.8 5.5Q358.2 5.4 362.7 5.3Q367.3 5.2 371.8 5.1Q376.3 4.9 380.8 4.8Q385.4 4.7 389.9 4.6Q394.4 4.5 399.1 4.6Q403.7 4.6 408.5 4.8Q413.3 5.0 418.2 5.2Q423.0 5.3 427.6 5.4Q432.3 5.5 436.7 5.5Q441.1 5.5 445.5 5.6Q449.8 5.7 454.2 5.8Q458.5 5.9 463.0 5.9Q467.4 6.0 471.9 5.9Q476.5 5.9 481.0 5.8Q485.5 5.7 490.1 5.6Q494.6 5.5 499.2 5.4Q503.7 5.4 508.2 5.3Q512.8 5.3 517.4 5.2Q522.0 5.1 526.6 5.0L531.2 4.9M524.9 4.9Q524.5 13.7 524.2 18.1Q523.8 22.5 523.4 26.9Q523.1 31.3 522.9 35.7Q522.7 40.1 522.6 44.5Q522.5 48.9 522.4 53.2Q522.3 57.6 522.2 61.9Q522.1 66.3 522.1 70.6Q522.0 75.0 521.9 79.4Q521.9 83.8 521.8 88.2Q521.8 92.6 521.7 97.0Q521.6 101.4 521.6 105.8Q521.5 110.2 521.4 114.7Q521.4 119.2 521.3 123.8Q521.2 128.5 521.1 133.1Q521.0 137.7 521.0 142.2Q520.9 146.7 520.9 151.1Q520.9 155.4 521.0 159.7Q521.1 164.0 521.1 168.2L521.2 172.5M528.0 170.8Q518.8 170.5 514.1 170.3Q509.3 170.1 504.5 169.8Q499.7 169.6 495.1 169.5Q490.5 169.4 486.1 169.5Q481.8 169.6 477.4 169.9Q473.1 170.2 468.8 170.5Q464.5 170.8 460.1 170.9Q455.7 171.0 451.4 170.9Q447.0 170.7 442.7 170.4Q438.4 170.0 434.2 169.7Q429.9 169.4 425.5 169.2Q421.1 169.0 416.6 169.0Q412.0 168.9 407.4 168.8Q402.8 168.7 398.1 168.5Q393.5 168.4 389.0 168.3Q384.4 168.3 380.0 168.2Q375.6 168.2 371.4 168.1Q367.1 168.0 362.8 167.9Q358.5 167.8 354.1 167.8Q349.7 167.7 345.1 167.8Q340.4 167.9 335.6 168.0Q330.7 168.2 325.8 168.4Q321.0 168.6 316.3 168.6Q311.7 168.7 307.4 168.6Q303.1 168.5 299.1 168.3Q295.0 168.2 291.0 168.0Q286.9 167.8 282.7 167.8Q278.4 167.7 273.7 167.8Q269.0 168.0 264.1 168.3Q259.1 168.7 254.2 169.0Q249.3 169.4 244.6 169.5Q239.9 169.7 235.5 169.6Q231.1 169.6 226.8 169.6Q222.6 169.6 218.3 169.6Q214.0 169.6 209.6 169.5Q205.2 169.5 200.7 169.3Q196.1 169.1 191.5 168.7Q186.8 168.3 182.1 167.9Q177.4 167.5 172.9 167.3Q168.3 167.1 164.1 167.1Q159.8 167.0 155.7 166.9Q151.6 166.8 147.6 166.7Q143.5 166.7 139.2 166.6Q135.0 166.6 130.5 166.6Q126.0 166.7 121.4 166.9Q116.9 167.1 112.4 167.3Q107.9 167.5 103.4 167.6Q98.9 167.6 94.5 167.5Q90.1 167.4 85.8 167.2Q81.4 167.0 77.1 166.8Q72.8 166.6 68.4 166.5Q64.0 166.3 59.5 166.4Q55.0 166.5 50.4 166.6Q45.9 166.8 41.3 167.0Q36.8 167.1 32.3 167.2Q27.8 167.3 23.3 167.3Q18.9 167.3 14.5 167.4Q10.1 167.6 5.7 167.7L1.3 167.8M4.5 173.5Q4.8 164.5 5.1 159.9Q5.4 155.2 5.7 150.6Q6.0 145.9 6.2 141.4Q6.4 136.9 6.4 132.5Q6.4 128.1 6.4 123.7Q6.4 119.3 6.3 114.9Q6.3 110.5 6.3 106.1Q6.3 101.7 6.4 97.3Q6.4 92.9 6.5 88.5Q6.6 84.1 6.7 79.8Q6.7 75.4 6.8 71.0Q6.8 66.6 6.8 62.3Q6.8 57.9 6.7 53.7Q6.6 49.4 6.5 45.2Q6.5 40.9 6.4 36.6Q6.4 32.3 6.4 27.8Q6.3 23.3 6.2 18.8Q6.1 14.2 6.0 9.7L5.9 5.2"/></svg>
+<p id="t-co"></p><p class="cyf" id="t-ile" role="timer"></p></div>
 </section>
 <section id="arkusze-p" tabindex="-1" hidden><h1 class="sr">Arkusze</h1>
 <div class="seg" id="seg"><button data-l="p">Podstawa</button><button data-l="r">Rozszerzenie</button></div>
@@ -297,6 +307,7 @@ const page=()=>{const n=location.pathname.replace(/\//g,'');return n in PAGES?n:
 let sketched=false;
 function sketch(){if(sketched)return;sketched=true;if(CALM)return;
   pencil($('start-p').querySelector('.u path'),500,.4);
+  new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();pencil($('timer').querySelector('path'),0,.9)}}).observe($('timer'));
   // na telefonie szkice są niżej, więc czekają, aż ktoś do nich zjedzie
   const art=$('start-p').querySelector('.art');for(const el of art.children)el.style.visibility='hidden';
   new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();drawArt(art)}},{threshold:.25}).observe(art.querySelector('.a-par'))}
@@ -307,13 +318,18 @@ function drawArt(art){[...art.children].forEach((el,i)=>{el.style.visibility='';
       // każda kreska osobno, jedna po drugiej
       const parts=p.getAttribute('d').split(/(?=M)/).map(d=>{const c=p.cloneNode();c.setAttribute('d',d);p.before(c);return c});p.remove();
       for(const c of parts)t+=pencil(c,t)+40}})}
-// Terminy z komunikatu CKE z 20 sierpnia 2026 r. Po nich licznik znika.
-const EXAMS=[['2027-05-05','matury z matmy','Matura z matmy'],['2027-05-11','rozszerzenia z matmy','Rozszerzenie z matmy']];
-function days(){const now=new Date().toLocaleDateString('sv',{timeZone:'Europe/Warsaw'}),e=EXAMS.find(x=>x[0]>=now),n=e&&(Date.parse(e[0])-Date.parse(now))/864e5;
-  $('dni').hidden=!e;if(e)$('dni').textContent=n?`Do ${e[1]}: ${n} ${n===1?'dzień':'dni'}.`:`${e[2]} jest dzisiaj. Powodzenia!`}
-document.addEventListener('visibilitychange',days);days();
+// Początek i koniec egzaminów (komunikat CKE z 20 sierpnia 2026 r.), czas polski letni. Po ostatnim timer znika.
+const EXAMS=[['2027-05-05T09:00+02:00','2027-05-05T12:00+02:00','Do matury z matmy zostało','Matura z matmy właśnie trwa'],['2027-05-11T09:00+02:00','2027-05-11T12:00+02:00','Do rozszerzenia z matmy zostało','Rozszerzenie z matmy właśnie trwa']];
+let beat=0;
+function timer(){clearTimeout(beat);const now=Date.now(),e=EXAMS.find(x=>Date.parse(x[1])>now),box=$('t-ile');$('timer').hidden=!e;if(!e)return;
+  const s=Math.ceil((Date.parse(e[0])-now)/1000),live=s<=0;$('t-co').textContent=live?e[3]:e[2];box.classList.toggle('txt',live);
+  if(live)box.textContent='Powodzenia!';
+  else{const d=Math.floor(s/86400),two=n=>String(n).padStart(2,'0'),v=[[String(d),d===1?'dzień':'dni'],[two(Math.floor(s/3600)%24),'godz.'],[two(Math.floor(s/60)%60),'min'],[two(s%60),'sek.']];
+    box.innerHTML=v.map(([n,l])=>`<span><b>${[...n].map(c=>`<i>${c}</i>`).join('')}</b><small>${l}</small></span>`).join('<u aria-hidden="true">:</u>')}
+  if(!document.hidden&&page()==='start')beat=setTimeout(timer,1000-Date.now()%1000+5)}
+document.addEventListener('visibilitychange',timer);
 function show(){const h=page();if(h!=='pomoc')kbd(false);for(const n in PAGES){$(n+'-p').hidden=n!==h;const t=$('t-'+n);if(t)n===h?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}
-  $('nav').hidden=h==='start';document.title=(PAGES[h]?PAGES[h]+' – ':'')+'Matura z matematyki';if(h==='start')sketch()}
+  $('nav').hidden=h==='start';document.title=(PAGES[h]?PAGES[h]+' – ':'')+'Matura z matematyki';if(h==='start'){timer();sketch()}}
 const go=n=>{if(page()!==(n||'start'))history.pushState(null,'','/'+n);show();scrollTo(0,0);
   if(n==='liczenie'&&!TOUCH)$('licz-a').focus();else $((n||'start')+'-p').focus({preventScroll:true})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go(a.dataset.go)});
