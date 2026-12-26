@@ -11,8 +11,8 @@ Strona z trzema zakładkami: **Arkusze** (podstawa i rozszerzenie), **Liczenie**
 
 Wrzuć plik PDF do właściwego folderu, np. `public/arkusze/podstawa/proste/`. Poziomy: `podstawa`, `rozszerzenie`. Trudność: `proste`, `srednie`, `ciezkie`. Na GitHubie: wejdź w folder, **Add file**, **Upload files**, **Commit changes**. Po chwili arkusz jest na stronie, w kolejności nazw plików.
 
-- `podstawa-prosty-01.pdf` pokaże się jako „Arkusz 1”.
-- `podstawa-prosty-01-klucz.pdf` doda przy nim link „Klucz”.
+- `Arkusz 1.pdf` pokaże się jako „Arkusz 1”.
+- `Arkusz 1-odpowiedzi.pdf` doda przy nim link „Odpowiedzi”.
 - Jeden plik może mieć najwyżej 25 MB.
 
 ## Uruchomienie na Cloudflare
