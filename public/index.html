@@ -206,8 +206,10 @@ function parse(s){const a={steps:[],fix:[],drill:[]};for(const l of s.split('\n'
   if(p[0]==='WERDYKT'&&p.length>2)a.v=p[1],a.sum=p.slice(2).join(' ');
   else if(p[0]==='PUNKTY'&&p.length>2)a.pts=p;
   else if(p[0]==='KROK'&&/^\d+$/.test(p[1])){const o=st.asked?.[p[1]-1];if(o)a.steps.push({s:IC[p[2]]?p[2]:'brak',t:o.t,v:o.v,c:p.slice(3).join(' ')})}
-  else if(p[0]==='KROK'&&p.length>3)a.steps.push({s:IC[p[1]]?p[1]:'brak',t:p[2]==='wzor'?'m':'x',v:p[3].replace(/^\$+|\$+$/g,p[2]==='wzor'?'':'$&'),c:p[4]||''});
-  else if(p[0]==='PODPOWIEDZ')a.hint=p[1];else if(p[0]==='POPRAWA')a.fix.push(p[1]||'');else if(p[0]==='CWICZ')a.drill.push(p[1]||'')}return a}
+  else if(p[0]==='KROK'&&p.length>2){if(p[2]!=='wzor'&&p[2]!=='tekst')p.splice(2,0,/^\$[^$]+\$$|\\/.test(p[2])?'wzor':'tekst'); // model od zdjęć gubi czasem typ
+    a.steps.push({s:IC[p[1]]?p[1]:'brak',t:p[2]==='wzor'?'m':'x',v:p[3].replace(/^\$+|\$+$/g,p[2]==='wzor'?'':'$&'),c:p[4]||''})}
+  else if(p[0]==='PODPOWIEDZ')a.hint=p[1];else if(p[0]==='POPRAWA')a.fix.push(...p.slice(1).filter(Boolean));else if(p[0]==='CWICZ')a.drill.push(p[1]||'')}
+  if(a.v==='dobrze'&&!a.steps.some(s=>s.s!=='ok'))a.sum='Rozwiązanie jest poprawne.';return a}
 function answer(done=true){
   const open=$('fix')?.open;
   if(!st.ans){$('res').innerHTML='<p class="note">Wpisz zadanie i swoje rozwiązanie. Tu pojawi się błędny krok i podpowiedź.</p><button class="btn" id="demo" style="color:var(--ink);text-decoration:underline;text-underline-offset:4px">Zobacz przykład</button>';$('demo').onclick=()=>{keep();Object.assign(st,{task:'p1',r:DEMO.map(o=>({...o})),ans:DEMOANS,demo:true,talk:[],fromPhoto:false});all();save()};$('askf').hidden=true;$('talk').replaceChildren();return}
