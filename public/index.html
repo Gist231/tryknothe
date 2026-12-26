@@ -140,7 +140,7 @@ let st={tab:'',lvl:'p',task:'',z:[{t:'x',v:''}],r:[{t:'m',v:''}],ans:'',demo:fal
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 // telefon: własna klawiatura matematyczna zamiast systemowej
 const kbd=on=>{const k=window.mathVirtualKeyboard;if(!TOUCH||!k)return;if(on){k.layouts=['numeric','alphabetic'];k.show({animate:true});document.body.style.paddingBottom='250px'}else{k.hide();document.body.style.paddingBottom=''}};
-const load=s=>{if(s&&Array.isArray(s.r)&&Array.isArray(s.z)&&!s.demo)st={...st,...s}};
+const load=s=>{if(s&&Array.isArray(s.r)&&Array.isArray(s.z)&&!s.demo){st={...st,...s};if(!String(st.ans||'').trim())st.ans=''}};
 try{load(JSON.parse(localStorage.getItem('pomoc-v1')))}catch{}
 const save=()=>{try{localStorage.setItem('pomoc-v1',JSON.stringify(st))}catch{}window.claude?.hot?.snapshot?.(()=>st)};
 const task=()=>TASKS.find(t=>t.id===st.task);
