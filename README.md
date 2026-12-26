@@ -7,6 +7,14 @@ Strona z trzema zakładkami: **Arkusze** (podstawa i rozszerzenie), **Liczenie**
 - `src/index.js`: serwer, który pyta model AI.
 - `wrangler.jsonc`: ustawienia, w tym nazwa modelu (`MODEL`).
 
+## Dodawanie arkuszy
+
+Wrzuć plik PDF do właściwego folderu, np. `public/arkusze/podstawa/proste/`. Poziomy: `podstawa`, `rozszerzenie`. Trudność: `proste`, `srednie`, `ciezkie`. Na GitHubie: wejdź w folder, **Add file**, **Upload files**, **Commit changes**. Po chwili arkusz jest na stronie, w kolejności nazw plików.
+
+- `Arkusz 1.pdf` pokaże się jako „Arkusz 1”.
+- `Arkusz 1-odpowiedzi.pdf` doda przy nim link „Odpowiedzi”.
+- Jeden plik może mieć najwyżej 25 MB.
+
 ## Uruchomienie na Cloudflare
 
 1. Załóż darmowe konto na https://dash.cloudflare.com. Zostań na planie Free.

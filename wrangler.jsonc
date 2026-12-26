@@ -3,6 +3,8 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  // Spisuje arkusze z folderów public/arkusze przed każdym wdrożeniem.
+  "build": { "command": "node arkusze.mjs" },
   "ai": { "binding": "AI" },
   // Zmiana modelu AI = zmiana jednej linijki tutaj.
   "vars": {
