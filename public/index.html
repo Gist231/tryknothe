@@ -79,10 +79,11 @@ details ol{padding-left:20px;margin:0 0 8px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:48px}}
 @media(max-width:600px){.keys button{min-width:40px;padding:0 8px}.task{grid-template-columns:minmax(0,1fr)}.task .btn{justify-self:start}}
 @media(hover:none){.del{opacity:1}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="liczenie.css"></head><body>
 <header><div class="in">
 <h1>Matura z matematyki</h1>
-<div role="tablist" aria-label="Zakładki"><button role="tab" id="t-arkusze" aria-controls="arkusze-p">Arkusze</button><button role="tab" id="t-pomoc" aria-controls="pomoc-p">Pomoc w zadaniu</button></div>
+<div role="tablist" aria-label="Zakładki"><button role="tab" id="t-arkusze" aria-controls="arkusze-p">Arkusze</button><button role="tab" id="t-pomoc" aria-controls="pomoc-p">Pomoc w zadaniu</button><button role="tab" id="t-liczenie" aria-controls="liczenie-p">Liczenie</button></div>
 </div></header>
 <main class="in">
 <section id="arkusze-p" role="tabpanel" aria-labelledby="t-arkusze" hidden>
@@ -109,7 +110,13 @@ details ol{padding-left:20px;margin:0 0 8px}
 <form id="askf" hidden><input id="q" aria-label="Pytanie o rozwiązanie" placeholder="Dopytaj lub napisz kolejny krok" autocomplete="off"><button class="btn">Zapytaj</button></form></div>
 </div>
 </section>
+<section id="liczenie-p" role="tabpanel" aria-labelledby="t-liczenie" hidden>
+<form id="licz-f"><div id="licz-q" aria-hidden="true"></div>
+<input id="licz-a" inputmode="numeric" enterkeyhint="go" autocomplete="off" maxlength="8">
+<p id="licz-w" role="status"></p><button class="btn main" id="licz-b">Sprawdź</button></form>
+</section>
 </main>
+<script src="liczenie.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -189,9 +196,10 @@ $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function given(){const t=task();$('own').hidden=!!t;$('add-zx').hidden=$('add-zm').hidden=!!t;$('other').hidden=!t;$('given').innerHTML=t?`<p class="note">${t.l==='p'?'Podstawa':'Rozszerzenie'}, przykładowe zadanie ${t.n}, ${t.pts} pkt</p><p>${rich(t.z)}</p>`:''}
 function sheets(){for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
   $('sheet').innerHTML=`<h2>Arkusz przykładowy</h2><p class="note" style="margin:4px 0 16px">Trzy zadania na pokaz.</p>`+TASKS.filter(t=>t.l===st.lvl).map(t=>`<div class="task"><div><b>Zadanie ${t.n}</b> <span class="note">(0–${t.pts} pkt)</span><p>${rich(t.z)}</p></div><button class="btn" data-t="${t.id}">Pomoc w zadaniu</button></div>`).join('')}
-function show(){const h=location.hash==='#arkusze'?'arkusze':location.hash==='#pomoc'?'pomoc':st.tab||'pomoc';st.tab=h;for(const n of['arkusze','pomoc']){$(n+'-p').hidden=n!==h;$('t-'+n).setAttribute('aria-selected',n===h);$('t-'+n).tabIndex=n===h?0:-1}}
+const TABS=['arkusze','pomoc','liczenie'];
+function show(){const w=location.hash.slice(1),h=TABS.includes(w)?w:TABS.includes(st.tab)?st.tab:'pomoc';st.tab=h;for(const n of TABS){$(n+'-p').hidden=n!==h;$('t-'+n).setAttribute('aria-selected',n===h);$('t-'+n).tabIndex=n===h?0:-1}}
 const go=n=>{st.tab=n;save();if(location.hash!=='#'+n)location.hash=n;show()};
-for(const n of['arkusze','pomoc']){$('t-'+n).onclick=()=>go(n);$('t-'+n).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const m=n==='pomoc'?'arkusze':'pomoc';go(m);$('t-'+m).focus()}}}
+for(const n of TABS){$('t-'+n).onclick=()=>go(n);$('t-'+n).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const m=TABS[(TABS.indexOf(n)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];go(m);$('t-'+m).focus()}}}
 addEventListener('hashchange',show);
 
 const IC={ok:'<svg viewBox="0 0 22 22" role="img" aria-label="Dobrze"><path d="M3 12l5 6L19 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',blad:'<svg viewBox="0 0 22 22" role="img" aria-label="Błąd"><path d="M4 4l14 14M18 4L4 18" stroke="var(--red)" stroke-width="2.8" stroke-linecap="round"/></svg>',brak:'<svg viewBox="0 0 22 22" role="img" aria-label="Brakuje lub niejasne"><path d="M6 7q0-4 5-4t5 4q0 3-5 5v3M11 19v.2" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linecap="round"/></svg>'};

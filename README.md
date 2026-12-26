@@ -1,8 +1,9 @@
 # Matura z matematyki
 
-Strona z dwiema zakładkami: **Arkusze** (podstawa i rozszerzenie) oraz **Pomoc w zadaniu**, w której AI pokazuje błędny krok i tłumaczy poprawkę.
+Strona z trzema zakładkami: **Arkusze** (podstawa i rozszerzenie), **Liczenie** (proste zadania do liczenia w głowie) oraz **Pomoc w zadaniu**, w której AI pokazuje błędny krok i tłumaczy poprawkę.
 
 - `public/index.html`: cała strona. Zadania przykładowe są w tablicy `TASKS`.
+- `public/liczenie.js`, `public/liczenie.css`: zakładka Liczenie, działa bez AI.
 - `src/index.js`: serwer, który pyta model AI.
 - `wrangler.jsonc`: ustawienia, w tym nazwa modelu (`MODEL`).
 

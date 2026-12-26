@@ -1,0 +1,10 @@
+#liczenie-p form{max-width:420px;margin:clamp(12px,6vh,72px) auto 0;text-align:center}
+#licz-q{display:flex;justify-content:center;align-items:center;min-height:1.4em;font-size:clamp(44px,12vw,64px);font-weight:600;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+#licz-q sup{font-size:.5em;line-height:1;align-self:flex-start;margin-top:.1em}
+#licz-q .rad{position:relative;display:inline-block;line-height:1;border-top:.055em solid;padding:.1em .06em 0;margin-left:.52em}
+#licz-q .rad svg{position:absolute;right:100%;top:-.055em;width:.5em;height:calc(100% + .055em);overflow:visible}
+#licz-q .rad small{position:absolute;right:calc(100% + .27em);top:-.12em;font-size:.36em;line-height:1}
+#licz-a{display:block;width:100%;margin-top:24px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;color:inherit;font:400 36px/1.3 Inter,system-ui,sans-serif;text-align:center;padding:8px 0}
+#licz-a:focus{outline:0;border-color:var(--ink)}
+#licz-w{min-height:28px;margin:16px 0;font-size:18px;font-weight:600}
+#licz-w.zle,#licz-a.zle{color:var(--red)}
