@@ -35,6 +35,5 @@ form.addEventListener('submit',e=>{
 // Po odpowiedzi pole zostaje aktywne (klawiatura telefonu się nie chowa), ale nie przyjmuje znaków.
 box.addEventListener('beforeinput',e=>{if(state!=='pytanie'&&e.inputType!=='insertLineBreak')e.preventDefault()});
 btn.addEventListener('mousedown',e=>e.preventDefault());
-$('t-liczenie')?.addEventListener('click',e=>{if(e.detail&&matchMedia('(pointer:fine)').matches)box.focus()});
 next();
 }

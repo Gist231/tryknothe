@@ -11,7 +11,7 @@ for (const poziom of ['podstawa', 'rozszerzenie']) {
   for (const trudnosc of ['proste', 'srednie', 'ciezkie']) {
     const folder = `arkusze/${poziom}/${trudnosc}`;
     const pliki = existsSync(`public/${folder}`) ? readdirSync(`public/${folder}`).filter(p => /\.pdf$/i.test(p)) : [];
-    const adres = p => `${folder}/${encodeURIComponent(p)}`;
+    const adres = p => `/${folder}/${encodeURIComponent(p)}`;
     const rdzen = p => p.replace(/\.pdf$/i, '');
     const klucz = p => rdzen(p).replace(/[-_ ]+(klucz|odpowiedzi)$/i, '');
     lista[poziom][trudnosc] = pliki

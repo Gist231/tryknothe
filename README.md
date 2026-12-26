@@ -1,6 +1,6 @@
 # Matura z matematyki
 
-Strona z trzema zakładkami: **Arkusze** (podstawa i rozszerzenie), **Liczenie** (proste zadania do liczenia w głowie) oraz **Pomoc w zadaniu**, w której AI pokazuje błędny krok i tłumaczy poprawkę.
+Strona główna i trzy podstrony: **Arkusze** (podstawa i rozszerzenie), **Liczenie** (proste zadania do liczenia w głowie) oraz **Pomoc w zadaniu**, w której AI pokazuje błędny krok i tłumaczy poprawkę.
 
 - `public/index.html`: cała strona. Zadania przykładowe są w tablicy `TASKS`.
 - `public/liczenie.js`, `public/liczenie.css`: zakładka Liczenie, działa bez AI.
@@ -27,3 +27,7 @@ Wrzuć plik PDF do właściwego folderu, np. `public/arkusze/podstawa/proste/`. 
 Klucz API nie jest potrzebny. Sekretów nie zapisuj w repozytorium.
 
 Arkusze i klucze punktowania z `TASKS` widzi każdy, kto zajrzy w kod strony.
+
+## Podstrony
+
+Strona główna jest pod `/`, zakładki pod `/arkusze`, `/pomoc` i `/liczenie`. Wszystko jest w `public/index.html`, a stare linki typu `/#arkusze` nadal działają.
