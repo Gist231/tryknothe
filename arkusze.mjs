@@ -1,6 +1,9 @@
 // Tworzy public/arkusze/lista.json z plików w folderach. Uruchamia się samo przy wdrożeniu (wrangler.jsonc).
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 
+// podstawa-prosty-01 pokazuje się jako „Arkusz 1”, inne nazwy bez zmian.
+const nazwa = n => /^(podstawa|rozszerzenie)-[a-z]+-\d+$/.test(n) ? `Arkusz ${Number(n.match(/\d+$/)[0])}` : n.replace(/[-_]+/g, ' ').trim();
+
 const lista = {};
 for (const poziom of ['podstawa', 'rozszerzenie']) {
   lista[poziom] = {};
@@ -9,13 +12,13 @@ for (const poziom of ['podstawa', 'rozszerzenie']) {
     const pliki = existsSync(`public/${folder}`) ? readdirSync(`public/${folder}`).filter(p => /\.pdf$/i.test(p)) : [];
     const adres = p => `${folder}/${encodeURIComponent(p)}`;
     const rdzen = p => p.replace(/\.pdf$/i, '');
-    const klucz = p => rdzen(p).replace(/[-_ ]+odpowiedzi$/i, '');
+    const klucz = p => rdzen(p).replace(/[-_ ]+(klucz|odpowiedzi)$/i, '');
     lista[poziom][trudnosc] = pliki
       .filter(p => klucz(p) === rdzen(p))
       .sort((a, b) => a.localeCompare(b, 'pl', { numeric: true }))
       .map(p => {
         const odp = pliki.find(o => o !== p && klucz(o) === rdzen(p));
-        return { nazwa: rdzen(p).replace(/[-_]+/g, ' ').trim(), plik: adres(p), ...(odp && { odpowiedzi: adres(odp) }) };
+        return { nazwa: nazwa(rdzen(p)), plik: adres(p), ...(odp && { odpowiedzi: adres(odp) }) };
       });
   }
 }
