@@ -21,7 +21,8 @@ Wrzuć plik PDF do właściwego folderu, np. `public/arkusze/podstawa/proste/`. 
 2. Wejdź w **Workers & Pages**, **Create application**, **GitHub** i wybierz to repozytorium. Nazwa aplikacji musi brzmieć `tryknothe`.
 3. Kliknij **Save and Deploy**.
 4. W ustawieniach aplikacji dodaj sekret `KOD_DOSTEPU` z długim, wymyślonym kodem. Bez niego AI jest wyłączone.
-5. Otwórz adres kończący się na `workers.dev` i podaj kod przy pierwszym sprawdzeniu.
+5. W ustawieniach aplikacji, w części **Domains**, przypnij swoją domenę. Adres `workers.dev` jest wyłączony w `wrangler.jsonc`.
+6. Otwórz https://tryknothe.com i podaj kod przy pierwszym sprawdzeniu.
 
 Klucz API nie jest potrzebny. Sekretów nie zapisuj w repozytorium.
 
