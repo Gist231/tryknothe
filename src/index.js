@@ -1,3 +1,6 @@
+import { reports } from './zgloszenia.js';
+export { Zgloszenia } from './zgloszenia.js';
+
 // Pośrednik między stroną a modelem AI. Model wybiera się w wrangler.jsonc.
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -19,7 +22,11 @@ function valid(b) {
 
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname !== '/api/pomoc') return json({ error: 'not_found' }, 404);
+    const path = new URL(req.url).pathname;
+    if (path === '/api/blad') {
+      try { return await reports(req, env, json); } catch (e) { console.error('BLAD', e?.message); return json({ error: 'server' }, 503); }
+    }
+    if (path !== '/api/pomoc') return json({ error: 'not_found' }, 404);
     if (req.method === 'GET') return json({ ok: Boolean(env.KOD_DOSTEPU), photo: Boolean(env.MODEL_ZDJECIA) });
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
     if (!env.KOD_DOSTEPU) return json({ error: 'not_configured' }, 503);

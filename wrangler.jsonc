@@ -9,6 +9,9 @@
   // Spisuje arkusze z folderów public/arkusze przed każdym wdrożeniem.
   "build": { "command": "node arkusze.mjs" },
   "ai": { "binding": "AI" },
+  // Baza na zgłoszenia błędów (src/zgloszenia.js), działa w darmowym planie.
+  "durable_objects": { "bindings": [{ "name": "ZGLOSZENIA", "class_name": "Zgloszenia" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Zgloszenia"] }],
   // Zmiana modelu AI = zmiana jednej linijki tutaj.
   "vars": {
     "MODEL": "@cf/openai/gpt-oss-120b",

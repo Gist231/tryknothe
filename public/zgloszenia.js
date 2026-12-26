@@ -1,0 +1,65 @@
+// Formularz „Zgłoś błąd” przy arkuszach i strona /zgloszenia do czytania zgłoszeń (na osobne hasło).
+{
+const $=i=>document.getElementById(i),box=$('blad'),form=$('blad-f'),msg=$('blad-m');
+const call=(method,body,head={})=>fetch('/api/blad',{method,headers:{...(body&&{'content-type':'application/json'}),...head},body:body&&JSON.stringify(body)});
+let sheet='',sent=null;
+
+const view=ok=>{form.hidden=ok;$('blad-ok').hidden=!ok};
+$('sheet').addEventListener('click',e=>{
+  const b=e.target.closest('.zgl');if(!b)return;
+  const row=b.closest('.task');
+  if(sheet!==row.dataset.p){form.reset();sheet=row.dataset.p}
+  $('blad-a').textContent=$('seg').querySelector('[aria-pressed=true]').textContent+', '+row.querySelector('b').textContent;
+  msg.textContent='';view(false);box.showModal();$('blad-n').focus();
+});
+for(const b of box.querySelectorAll('.zamknij'))b.onclick=()=>box.close();
+box.addEventListener('click',e=>{if(e.target===box&&!$('blad-o').value)box.close()});
+
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const opis=$('blad-o').value.trim(),b=$('blad-w');
+  if(opis.length<5){msg.textContent='Napisz chociaż kilka słów, co jest nie tak.';$('blad-o').focus();return}
+  b.disabled=true;msg.textContent='Wysyłam…';
+  try{
+    const r=await call('POST',{arkusz:sheet,zadanie:$('blad-n').value.trim(),opis,strona:form.elements.strona.value});
+    if(r.status===429)msg.textContent='Za dużo zgłoszeń naraz. Spróbuj za godzinę.';
+    else if(!r.ok)throw 0;
+    else{sent=await r.json();form.reset();$('blad-t').textContent='Dzięki! Zgłoszenie poszło.';$('blad-c').hidden=!sent.id;view(true);$('blad-ok').querySelector('.zamknij').focus()}
+  }catch{msg.textContent='Nie udało się wysłać. Tekst został, spróbuj jeszcze raz.'}
+  b.disabled=false;
+});
+$('blad-c').onclick=async()=>{
+  const ok=await call('DELETE',{id:sent.id,klucz:sent.klucz}).then(r=>r.ok,()=>false);
+  $('blad-t').textContent=ok?'Zgłoszenie cofnięte.':'Nie udało się cofnąć. Spróbuj jeszcze raz.';$('blad-c').hidden=ok;
+};
+
+// Czytanie zgłoszeń. Treść wpisują obcy ludzie, więc trafia na stronę tylko jako zwykły tekst.
+const code=()=>{try{return localStorage.getItem('zgloszenia-haslo')||''}catch{return''}},head=()=>({'x-haslo':encodeURIComponent(code())});
+const el=(t,c,s)=>{const x=document.createElement(t);if(c)x.className=c;if(s!=null)x.textContent=s;return x};
+const POZ={podstawa:'Podstawa',rozszerzenie:'Rozszerzenie',proste:'proste',srednie:'średnie',ciezkie:'ciężkie'};
+function item(z){
+  const d=el('div','task'+(z.gotowe?' done':'')),l=el('div'),[,,p,t,f]=z.arkusz.split('/');
+  let name=f;try{name=decodeURIComponent(f)}catch{}
+  const nr=name.match(/-(\d+)\.pdf$/i);
+  l.append(el('b','',`${POZ[p]}, ${nr?`Arkusz ${Number(nr[1])} – ${POZ[t]}`:name}${z.zadanie?`, zadanie ${z.zadanie}`:''}`),el('p','opis',z.opis),el('p','note',new Date(z.czas).toLocaleString('pl',{dateStyle:'medium',timeStyle:'short'})));
+  const a=el('div','acts'),pdf=el('a','btn','Arkusz'),b=el('button','btn',z.gotowe?'Przywróć':'Załatwione');
+  pdf.href=z.arkusz;pdf.target='_blank';pdf.rel='noopener';
+  b.onclick=async()=>{b.disabled=true;const r=await call('PATCH',{id:z.id,gotowe:!z.gotowe},head()).catch(()=>null);if(r?.ok)read();else{b.disabled=false;b.textContent='Nie wyszło, jeszcze raz'}};
+  a.append(pdf,b);d.append(l,a);return d;
+}
+async function read(){
+  const out=$('zgl-l'),say=$('zgl-m');say.textContent='Wczytuję…';
+  try{
+    const r=await call('GET',null,head());
+    if(r.status===401){out.replaceChildren();say.textContent=code()?'To hasło nie pasuje.':'Podaj hasło do zgłoszeń.';$('zgl-f').hidden=false;return}
+    if(r.status===503&&(await r.clone().json()).error==='not_configured'){out.replaceChildren();$('zgl-f').hidden=true;say.textContent='Zamknięte. Najpierw ustaw w Cloudflare sekret HASLO_ZGLOSZENIA.';return}
+    if(!r.ok)throw 0;
+    const {lista}=await r.json(),open=lista.filter(z=>!z.gotowe),old=lista.filter(z=>z.gotowe);
+    $('zgl-f').hidden=true;say.textContent=`Do sprawdzenia: ${open.length}. Załatwione: ${old.length}.`;
+    out.replaceChildren(...open.map(item),...old.map(item));
+  }catch{say.textContent='Nie udało się wczytać. Odśwież stronę.'}
+}
+$('zgl-f').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('zgloszenia-haslo',$('zgl-k').value.trim())}catch{}$('zgl-k').value='';read()};
+document.addEventListener('strona',e=>{if(e.detail==='zgloszenia')read()});
+if(!$('zgloszenia-p').hidden)read();
+}

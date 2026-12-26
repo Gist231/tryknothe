@@ -94,6 +94,18 @@ button:disabled{opacity:.5;cursor:default}
 .done b{color:var(--soft)}
 .done .tick{display:block}
 .task .don{min-width:66px;text-align:left}
+/* zgłoszenia błędów */
+.pole{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font:16px/1.5 Inter,system-ui,sans-serif;padding:8px 0;min-height:44px}
+dialog{width:min(440px,calc(100vw - 32px));border:2px solid var(--acc);border-radius:4px;background:var(--bg);color:var(--ink);padding:24px}
+dialog::backdrop{background:#000a}
+dialog label{display:block;margin-top:18px;font-size:14px;color:var(--soft)}
+dialog .pole{display:block;width:100%;resize:vertical}
+dialog .pole:focus{outline:0;border-color:var(--ink)}
+dialog .pole+.sr+.note{margin-top:12px}
+#blad-m{min-height:24px;margin-top:8px;font-size:15px}
+.big{font-size:28px;font-weight:600;line-height:1.2}
+.opis{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+#zgl-l .done .opis{color:var(--soft)}
 /* edytor */
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:72px;align-items:start}
 .row{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
@@ -196,8 +208,28 @@ details ol{padding-left:20px;margin:0 0 8px}
 <input id="licz-a" inputmode="numeric" enterkeyhint="go" autocomplete="off" maxlength="8">
 <p id="licz-w" role="status"></p><button class="btn main" id="licz-b">Sprawdź</button></form>
 </section>
+<section id="zgloszenia-p" tabindex="-1" hidden>
+<h1 class="big">Zgłoszenia błędów</h1>
+<p class="note" id="zgl-m" role="status" style="margin:8px 0 20px"></p>
+<form class="acts" id="zgl-f" hidden><input id="zgl-k" class="pole" type="password" aria-label="Hasło" placeholder="Hasło" autocomplete="off"><button class="btn main">Pokaż</button></form>
+<div id="zgl-l"></div>
+</section>
 </main>
+<dialog id="blad" aria-labelledby="blad-h">
+<form id="blad-f" novalidate>
+<h2 id="blad-h">Zgłoś błąd</h2>
+<p class="note" id="blad-a"></p>
+<label for="blad-n">Numer zadania</label><input id="blad-n" class="pole" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="np. 12">
+<label for="blad-o">Co jest nie tak?</label><textarea id="blad-o" class="pole" rows="3" maxlength="600" placeholder="np. w kluczu wychodzi 5, a mnie 7"></textarea>
+<div class="sr" aria-hidden="true"><input name="strona" tabindex="-1" autocomplete="off"></div>
+<p class="note">Bez imion, maili i innych danych o sobie.</p>
+<p id="blad-m" role="status"></p>
+<div class="acts"><button class="btn main" id="blad-w">Wyślij</button><button type="button" class="btn zamknij">Anuluj</button></div>
+</form>
+<div id="blad-ok" hidden><h2 id="blad-t" role="status"></h2><div class="acts"><button class="btn main zamknij">Zamknij</button><button class="btn" id="blad-c">Cofnij zgłoszenie</button></div></div>
+</dialog>
 <script src="/liczenie.js" defer></script>
+<script src="/zgloszenia.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -297,11 +329,11 @@ $('losuj').onclick=()=>{const all=[...$('sheet').querySelectorAll('[data-p]')],l
 function sheets(){count();$('los').textContent='';const d=st.dif||'proste',g=LISTA[st.lvl==='r'?'rozszerzenie':'podstawa']||{},l=g[d]||[];
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
   for(const b of $('dif').children)b.setAttribute('aria-pressed',b.dataset.d===d);
-  $('sheet').innerHTML=(l.length?'<p class="note" style="margin-bottom:16px">Nieoficjalne arkusze ćwiczeniowe w układzie matury, nie są od CKE. W kluczach mogą być błędy.</p>'+l.map(a=>`<div class="task${DONE.has(a.plik)?' done':''}" data-p="${esc(a.plik)}"><div class="nm"><b>${esc(a.nazwa)}</b>${TICK}</div><div class="acts" style="margin:0"><a class="btn" href="${esc(a.plik)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, otwórz PDF">Arkusz</a>${a.odpowiedzi?`<a class="btn" href="${esc(a.odpowiedzi)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, klucz odpowiedzi PDF">Klucz</a>`:''}<button class="btn don">${DONE.has(a.plik)?'Cofnij':'Zrobione'}</button></div></div>`).join(''):'<p class="slot">Tu pojawią się arkusze.</p>')
+  $('sheet').innerHTML=(l.length?'<p class="note" style="margin-bottom:16px">Nieoficjalne arkusze ćwiczeniowe w układzie matury, nie są od CKE. W kluczach mogą być błędy.</p>'+l.map(a=>`<div class="task${DONE.has(a.plik)?' done':''}" data-p="${esc(a.plik)}"><div class="nm"><b>${esc(a.nazwa)}</b>${TICK}</div><div class="acts" style="margin:0"><a class="btn" href="${esc(a.plik)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, otwórz PDF">Arkusz</a>${a.odpowiedzi?`<a class="btn" href="${esc(a.odpowiedzi)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, klucz odpowiedzi PDF">Klucz</a>`:''}<button class="btn don">${DONE.has(a.plik)?'Cofnij':'Zrobione'}</button><button class="btn zgl" aria-label="Zgłoś błąd, ${esc(a.nazwa)}">Zgłoś błąd</button></div></div>`).join(''):'<p class="slot">Tu pojawią się arkusze.</p>')
   +(Object.values(g).some(x=>x.length)?'':`<h2 style="margin-top:20px">Zadania na próbę</h2><p class="note" style="margin:4px 0 16px">Znikną, gdy dojdą arkusze.</p>`+TASKS.filter(t=>t.l===st.lvl).map(t=>`<div class="task"><div><b>Zadanie ${t.n}</b> <span class="note">(0–${t.pts} pkt)</span><p>${rich(t.z)}</p></div><button class="btn" data-t="${t.id}">Pomoc w zadaniu</button></div>`).join(''))}
 fetch('/arkusze/lista.json').then(r=>r.ok?r.json():{}).then(d=>{LISTA=d;sheets()}).catch(()=>{});
-// Podstrony: / (start), /arkusze, /pomoc, /liczenie. Wszystkie są w tym pliku.
-const PAGES={start:'',arkusze:'Arkusze',pomoc:'Pomoc w zadaniu',liczenie:'Liczenie'};
+// Podstrony: / (start), /arkusze, /pomoc, /liczenie i /zgloszenia (bez linku, na hasło). Wszystkie są w tym pliku.
+const PAGES={start:'',arkusze:'Arkusze',pomoc:'Pomoc w zadaniu',liczenie:'Liczenie',zgloszenia:'Zgłoszenia'};
 const page=()=>{const n=location.pathname.replace(/\//g,'');return n in PAGES?n:'start'};
 // Szkice na stronie głównej rysują się raz, po pierwszym wejściu.
 let sketched=false;
@@ -329,7 +361,7 @@ function timer(){clearTimeout(beat);const now=Date.now(),e=EXAMS.find(x=>Date.pa
   if(!document.hidden&&page()==='start')beat=setTimeout(timer,1000-Date.now()%1000+5)}
 document.addEventListener('visibilitychange',timer);
 function show(){const h=page();if(h!=='pomoc')kbd(false);for(const n in PAGES){$(n+'-p').hidden=n!==h;const t=$('t-'+n);if(t)n===h?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}
-  $('nav').hidden=h==='start';document.title=(PAGES[h]?PAGES[h]+' – ':'')+'Matura z matematyki';if(h==='start'){timer();sketch()}}
+  $('nav').hidden=h==='start';document.title=(PAGES[h]?PAGES[h]+' – ':'')+'Matura z matematyki';if(h==='start'){timer();sketch()}document.dispatchEvent(new CustomEvent('strona',{detail:h}))}
 const go=n=>{if(page()!==(n||'start'))history.pushState(null,'','/'+n);show();scrollTo(0,0);
   if(n==='liczenie'&&!TOUCH)$('licz-a').focus();else $((n||'start')+'-p').focus({preventScroll:true})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go(a.dataset.go)});

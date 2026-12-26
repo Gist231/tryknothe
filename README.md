@@ -21,6 +21,10 @@ Odhaczone arkusze pamięta tylko przeglądarka danej osoby (`arkusze-zrobione` w
 
 Daty i godziny są w tablicy `EXAMS` w `public/index.html`. Po ostatnim egzaminie timer sam znika. Na kolejny rok wpisz nowe terminy z komunikatu CKE.
 
+## Zgłoszenia błędów
+
+Przycisk „Zgłoś błąd” zapisuje zgłoszenie w bazie na Cloudflare (`src/zgloszenia.js`). Czyta się je na https://tryknothe.com/zgloszenia, hasło to osobny sekret `HASLO_ZGLOSZENIA` (ustawia się go tak samo jak `KOD_DOSTEPU`). Bez niego strona jest zamknięta. Limity: 10 zgłoszeń na godzinę z jednej sieci, 200 na dobę, 2000 łącznie.
+
 ## Uruchomienie na Cloudflare
 
 1. Załóż darmowe konto na https://dash.cloudflare.com. Zostań na planie Free.
