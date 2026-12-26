@@ -47,19 +47,27 @@ function item(z){
   b.onclick=async()=>{b.disabled=true;const r=await call('PATCH',{id:z.id,gotowe:!z.gotowe},head()).catch(()=>null);if(r?.ok)read();else{b.disabled=false;b.textContent='Nie wyszło, jeszcze raz'}};
   a.append(pdf,b);d.append(l,a);return d;
 }
+// Skrót w nagłówku i liczba w tytule karty. Widać je tylko w przeglądarce, w której zapisano hasło.
+function shortcut(n){const a=$('t-zgloszenia');a.hidden=false;a.textContent=`Zgłoszenia: ${n}`;if(!$('zgloszenia-p').hidden)document.title=(n?`(${n}) `:'')+'Zgłoszenia, tryknothe'}
+const ICON='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#e8834a"/><path d="M16 6v12M16 24.5v.5" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>');
+function icon(on){let l=document.querySelector('link[rel=icon]');if(!l){if(!on)return;l=el('link');l.rel='icon';document.head.append(l)}l.href=on?ICON:'data:,'}
 async function read(){
-  const out=$('zgl-l'),say=$('zgl-m');say.textContent='Wczytuję…';
+  const out=$('zgl-l'),say=$('zgl-m');icon(true);say.textContent='Wczytuję…';
   try{
     const r=await call('GET',null,head());
-    if(r.status===401){out.replaceChildren();say.textContent=code()?'To hasło nie pasuje.':'Podaj hasło do zgłoszeń.';$('zgl-f').hidden=false;return}
+    if(r.status===401){out.replaceChildren();$('zgl-n').hidden=true;say.textContent=code()?'To hasło nie pasuje.':'Podaj hasło do zgłoszeń.';$('zgl-f').hidden=false;return}
     if(r.status===503&&(await r.clone().json()).error==='not_configured'){out.replaceChildren();$('zgl-f').hidden=true;say.textContent='Zamknięte. Najpierw ustaw w Cloudflare sekret HASLO_ZGLOSZENIA.';return}
     if(!r.ok)throw 0;
     const {lista}=await r.json(),open=lista.filter(z=>!z.gotowe),old=lista.filter(z=>z.gotowe);
-    $('zgl-f').hidden=true;say.textContent=`Do sprawdzenia: ${open.length}. Załatwione: ${old.length}.`;
-    out.replaceChildren(...open.map(item),...old.map(item));
+    $('zgl-f').hidden=true;say.textContent=open.length?'Tyle czeka na sprawdzenie. Najnowsze są na górze.':'Czysto, nic nie czeka na sprawdzenie.';
+    shortcut(open.length);
+    $('zgl-n').hidden=false;$('zgl-n').querySelector('b').textContent=open.length;
+    const box=el('details');box.append(el('summary','',`Załatwione (${old.length})`),...old.map(item));
+    out.replaceChildren(...open.map(item),...(old.length?[box]:[]));
   }catch{say.textContent='Nie udało się wczytać. Odśwież stronę.'}
 }
 $('zgl-f').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('zgloszenia-haslo',$('zgl-k').value.trim())}catch{}$('zgl-k').value='';read()};
-document.addEventListener('strona',e=>{if(e.detail==='zgloszenia')read()});
+document.addEventListener('strona',e=>{if(e.detail==='zgloszenia')read();else icon(false)});
 if(!$('zgloszenia-p').hidden)read();
+else if(code())call('GET',null,head()).then(r=>r.ok?r.json():null).then(d=>{if(d)shortcut(d.lista.filter(z=>!z.gotowe).length)}).catch(()=>{});
 }

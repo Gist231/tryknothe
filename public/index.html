@@ -103,7 +103,19 @@ dialog .pole{display:block;width:100%;resize:vertical}
 dialog .pole:focus{outline:0;border-color:var(--ink)}
 dialog .pole+.sr+.note{margin-top:12px}
 #blad-m{min-height:24px;margin-top:8px;font-size:15px}
-.big{font-size:28px;font-weight:600;line-height:1.2}
+.moje{display:flex;align-items:center;min-height:44px;margin-right:auto;color:var(--acc);font:19px Mynerve,cursive;text-decoration:none}
+.moje:hover{text-decoration:underline;text-underline-offset:4px}
+#zgloszenia-p::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(#1f1a16 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#1f1a16 0 1px,transparent 1px 30px)}
+.zgl-h{display:flex;align-items:center;gap:24px;min-height:110px;margin-bottom:28px}
+.zgl-h h1{font:clamp(34px,6vw,48px)/1.45 Mynerve,cursive;color:var(--acc)}
+.ile{position:relative;flex:none;width:110px;height:110px;display:grid;place-items:center}
+.ile svg{position:absolute;inset:0;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;overflow:visible}
+.ile b{font:52px/1 Mynerve,cursive}
+#zgl-l .task{background:#241a13;border:1.5px solid var(--acc);border-radius:4px;padding:18px 20px;margin-bottom:14px}
+#zgl-l .task b{font-size:18px}
+#zgl-l .done{background:var(--bg);border-color:var(--line)}
+#zgl-l details{border:0;margin-top:28px}
+#zgl-l summary{color:var(--soft);font-weight:400}
 .opis{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
 #zgl-l .done .opis{color:var(--soft)}
 /* edytor */
@@ -153,6 +165,7 @@ details ol{padding-left:20px;margin:0 0 8px}
 <link rel="stylesheet" href="/liczenie.css"></head><body>
 <header><div class="in">
 <a class="name" href="/" data-go="">Matura z matematyki</a>
+<a class="moje" id="t-zgloszenia" href="/zgloszenia" data-go="zgloszenia" hidden></a>
 <nav id="nav" aria-label="Główne"><a href="/arkusze" id="t-arkusze" data-go="arkusze">Arkusze</a><a href="/pomoc" id="t-pomoc" data-go="pomoc">Pomoc w zadaniu</a><a href="/liczenie" id="t-liczenie" data-go="liczenie">Liczenie</a></nav>
 </div></header>
 <main class="in">
@@ -209,8 +222,7 @@ details ol{padding-left:20px;margin:0 0 8px}
 <p id="licz-w" role="status"></p><button class="btn main" id="licz-b">Sprawdź</button></form>
 </section>
 <section id="zgloszenia-p" tabindex="-1" hidden>
-<h1 class="big">Zgłoszenia błędów</h1>
-<p class="note" id="zgl-m" role="status" style="margin:8px 0 20px"></p>
+<div class="zgl-h"><div class="ile" id="zgl-n" hidden><svg viewBox="0 0 110 110" aria-hidden="true"><path d="M28.4 19.4Q32.9 17.1 35.3 16.4Q37.7 15.7 40.3 15.3Q42.8 14.8 45.5 14.4Q48.1 14.0 50.7 13.7Q53.3 13.4 56.0 13.3Q58.7 13.2 61.4 13.3Q64.0 13.5 66.6 14.0Q69.2 14.6 71.7 15.2Q74.3 15.9 76.8 16.6Q79.2 17.3 81.6 18.3Q83.9 19.2 86.0 20.6Q88.1 22.0 89.9 24.0Q91.7 25.9 93.1 28.3Q94.6 30.7 95.9 33.2Q97.1 35.7 98.2 38.2Q99.2 40.6 100.1 42.8Q101.0 45.0 101.6 47.0Q102.2 49.0 102.6 51.1Q102.9 53.2 102.9 55.5Q102.8 57.8 102.2 60.4Q101.5 63.0 100.3 65.7Q99.0 68.4 97.5 71.0Q96.0 73.6 94.5 76.0Q93.0 78.3 91.6 80.2Q90.2 82.1 88.7 83.7Q87.2 85.3 85.5 86.7Q83.7 88.0 81.7 89.4Q79.6 90.7 77.4 91.9Q75.2 93.0 73.0 93.9Q70.9 94.8 68.6 95.4Q66.3 96.0 63.8 96.4Q61.3 96.7 58.5 97.1Q55.7 97.5 52.9 97.8Q50.0 98.2 47.2 98.3Q44.4 98.4 41.7 97.9Q39.1 97.4 36.7 96.2Q34.3 95.0 32.1 93.3Q29.9 91.7 27.9 89.7Q25.9 87.8 24.0 85.9Q22.1 84.0 20.2 82.1Q18.2 80.1 16.2 78.0Q14.3 75.9 12.6 73.7Q10.8 71.5 9.7 69.1Q8.5 66.7 8.0 64.5Q7.4 62.3 7.3 60.2Q7.2 58.2 7.4 56.1Q7.6 54.1 7.9 51.8Q8.3 49.5 8.8 47.0Q9.4 44.5 10.1 42.0Q10.9 39.6 11.9 37.2Q12.9 34.9 14.3 32.7Q15.7 30.5 17.5 28.4Q19.3 26.2 21.4 24.1Q23.5 21.9 25.8 20.0Q28.1 18.1 30.5 16.6Q32.9 15.1 35.4 14.2Q37.9 13.3 40.5 12.9Q43.1 12.6 45.8 12.5Q48.4 12.4 51.2 12.3L53.9 12.3"/></svg><b></b></div><div><h1>Zgłoszenia</h1><p id="zgl-m" role="status"></p></div></div>
 <form class="acts" id="zgl-f" hidden><input id="zgl-k" class="pole" type="password" aria-label="Hasło" placeholder="Hasło" autocomplete="off"><button class="btn main">Pokaż</button></form>
 <div id="zgl-l"></div>
 </section>
