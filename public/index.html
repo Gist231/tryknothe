@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#111111">
 <title>Arkusze i pomoc w zadaniu</title>
 <meta name="claude:search" content="Prototyp strony do matury z matematyki z dwiema zakładkami: arkusze (podstawa i rozszerzenie) oraz pomoc w zadaniu. Uczeń wpisuje rozwiązanie z prawdziwymi ułamkami, potęgami i pierwiastkami albo dodaje zdjęcie, a AI wskazuje błędny krok i tłumaczy poprawkę. Minimalistyczny wygląd: czerń i biel z pomarańczową ramką i zakładką.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--soft:light-dark(#666,#a0a0a0);--line:light-dark(#e4e4e4,#2e2e2e);--fill:light-dark(#f5f5f5,#1c1c1c);--red:light-dark(#c4161f,#ff8a8a);--acc:light-dark(#c2500f,#e8834a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#111;--ink:#eee;--soft:#a0a0a0;--line:#2e2e2e;--fill:#1c1c1c;--red:#ff8a8a;--acc:#e8834a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -47,7 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 .row:focus-within{border-color:var(--ink)}
 .row i{font:400 13px Inter,sans-serif;color:var(--soft);width:20px;flex:none}
 .row math-field,.row input{flex:1;border:0;background:transparent;color:var(--ink);min-height:52px;padding:6px 4px;width:100%}
-.row math-field{font-size:22px;--caret-color:var(--ink);--placeholder-color:var(--soft);--selection-background-color:light-dark(#dcdcdc,#444);--selection-color:var(--ink);--contains-highlight-background-color:transparent}
+.row math-field{font-size:22px;--caret-color:var(--ink);--placeholder-color:var(--soft);--selection-background-color:#444;--selection-color:var(--ink);--contains-highlight-background-color:transparent}
 .row math-field:focus-within,.row input:focus-visible{outline:0}
 math-field::part(menu-toggle),math-field::part(virtual-keyboard-toggle){display:none}
 .row input{font:16px Inter,system-ui,sans-serif}
