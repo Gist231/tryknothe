@@ -2,111 +2,105 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arkusze i pomoc w zadaniu</title>
-<meta name="claude:search" content="Prototyp strony do matury z matematyki z dwiema zakładkami: arkusze (podstawa i rozszerzenie) oraz pomoc w zadaniu. Uczeń wpisuje rozwiązanie z prawdziwymi ułamkami, potęgami i pierwiastkami albo dodaje zdjęcie, a AI wskazuje błędny krok i tłumaczy poprawkę. Wygląd zeszytu w kratkę z czerwonym długopisem.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap">
+<meta name="claude:search" content="Prototyp strony do matury z matematyki z dwiema zakładkami: arkusze (podstawa i rozszerzenie) oraz pomoc w zadaniu. Uczeń wpisuje rozwiązanie z prawdziwymi ułamkami, potęgami i pierwiastkami albo dodaje zdjęcie, a AI wskazuje błędny krok i tłumaczy poprawkę. Minimalistyczny wygląd: biel, czerń i czerwień tylko przy błędach.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#13151c);--ink:light-dark(#15192b,#eceef6);--soft:light-dark(#555c74,#a9afc4);--grid:light-dark(#dfe5f5,#242938);--line:light-dark(#aeb8d6,#454d66);--blue:light-dark(#1f3fbf,#2c49b8);--pen:light-dark(#1f3fbf,#a3b6ff);--red:light-dark(#c4161f,#ff8a8a);--mark:light-dark(#fff0a0,#4d4310)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--soft:light-dark(#666,#a0a0a0);--line:light-dark(#e4e4e4,#2e2e2e);--fill:light-dark(#f5f5f5,#1c1c1c);--red:light-dark(#c4161f,#ff8a8a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,button,.lex{font-family:Lexend,system-ui,sans-serif}
-h1,h2,h3,p{margin:0}
-.in{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
-header{background:var(--blue);color:#fff}
-header .in{padding-top:26px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:600}
-header p{margin-top:6px;max-width:60ch}
-[role=tablist]{display:flex;gap:4px;margin-top:20px}
-[role=tab]{border:0;background:none;color:#fff;padding:12px 18px;font-size:16px;border-radius:8px 8px 0 0;min-height:48px;cursor:pointer}
-[role=tab][aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
-main{padding-block:28px 56px}
-h2{font-size:22px;font-weight:600;line-height:1.25}
-h3{font-size:17px;font-weight:600}
-button{font-size:15px;cursor:pointer;color:inherit}
-.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px}
-.btn:hover{border-color:var(--pen)}
-.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;padding-inline:22px}
-:is(button,input,textarea,summary,.file,math-field):focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.file:focus-within{outline:3px solid var(--pen)}
-button:disabled{opacity:.55;cursor:default}
-.note{color:var(--soft);font-size:15px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;font-weight:400}
+.in{max-width:1080px;margin:auto;padding-inline:max(4vw,16px)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding-top:12px}
+h1{font-size:16px;font-weight:600}
+[role=tablist]{display:flex;gap:24px}
+[role=tab]{border:0;border-bottom:1.5px solid transparent;background:none;color:var(--soft);padding:0;min-height:44px;cursor:pointer}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+main{padding-block:clamp(28px,6vw,64px)}
+h2{font-size:20px;font-weight:600;line-height:1.35}
+.lab{font-size:14px;color:var(--soft);font-weight:400}
+h3{font-size:16px;font-weight:600}
+button,.file{font:15px Inter,system-ui,sans-serif;cursor:pointer;color:inherit}
+.btn{border:0;background:none;color:var(--soft);padding:0;min-height:44px}
+.btn:hover{color:var(--ink)}
+.main,.main:hover{background:var(--ink);color:var(--bg);font-weight:600;padding-inline:22px;border-radius:8px}
+:is(button,input,summary):focus-visible,.file:focus-within{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+button:disabled{opacity:.5;cursor:default}
+.note{color:var(--soft);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-top:8px}
 /* arkusze */
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:none;padding:10px 20px;min-height:44px}
-.seg [aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
-.sheet{margin-top:24px}
-.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:18px 0;border-top:1.5px solid var(--grid)}
-.task b{font-family:Lexend,sans-serif;font-weight:600}
-.slot{margin-top:28px;padding:22px;border:2px dashed var(--line);border-radius:10px}
+.seg{display:flex;gap:20px}
+.seg button{border:0;background:none;color:var(--soft);padding:0;min-height:44px}
+.seg [aria-pressed=true]{color:var(--ink);font-weight:600}
+.sheet{margin-top:20px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 32px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.task b{font-weight:600}
+.slot{padding:20px 0;border-top:1px solid var(--line);color:var(--soft)}
 /* edytor */
-.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start}
-.kr{background:linear-gradient(var(--grid) 1px,transparent 1px) -1px -1px/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) -1px -1px/22px 22px var(--bg);border:1.5px solid var(--line);border-radius:4px;padding:10px}
-.row{display:flex;align-items:center;gap:6px;border-radius:6px}
-.row:focus-within{background:var(--mark)}
-.row i{font:400 14px Lexend,sans-serif;color:var(--soft);width:22px;text-align:right;flex:none}
-.row math-field,.row input{flex:1;border:0;background:transparent;color:var(--pen);min-height:48px;padding:6px 8px;width:100%}
-.row math-field{font-size:23px;--caret-color:var(--red);--placeholder-color:var(--soft);--selection-background-color:light-dark(#b9c8ff,#3b4f9e);--selection-color:var(--ink);--contains-highlight-background-color:transparent}
-.row math-field:focus-within{outline:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:72px;align-items:start}
+.row{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.row:focus-within{border-color:var(--ink)}
+.row i{font:400 13px Inter,sans-serif;color:var(--soft);width:20px;flex:none}
+.row math-field,.row input{flex:1;border:0;background:transparent;color:var(--ink);min-height:52px;padding:6px 4px;width:100%}
+.row math-field{font-size:22px;--caret-color:var(--ink);--placeholder-color:var(--soft);--selection-background-color:light-dark(#dcdcdc,#444);--selection-color:var(--ink);--contains-highlight-background-color:transparent}
+.row math-field:focus-within,.row input:focus-visible{outline:0}
 math-field::part(menu-toggle),math-field::part(virtual-keyboard-toggle){display:none}
-.row input{font:18px "Source Sans 3",system-ui,sans-serif}
-.row input:focus-visible{outline:0}
-.del{border:0;background:none;width:44px;height:44px;flex:none;font-size:20px;color:var(--soft)}
-.pad{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:8px}
-.keys{display:flex;flex-wrap:wrap;gap:5px}
-.keys button{border:1.5px solid var(--line);background:var(--bg);border-radius:7px;min-width:46px;height:46px;padding:0 9px;font-size:17px;flex:none}
-.keys button:hover{border-color:var(--pen)}
-.keys .nav{background:var(--grid)}
-.photo{display:flex;gap:12px;align-items:center;margin-top:12px}
-.photo img{max-width:120px;max-height:120px;border-radius:4px;border:1.5px solid var(--line)}
-.file{position:relative;display:inline-flex;align-items:center;cursor:pointer;font:15px Lexend,sans-serif}
+.row input{font:16px Inter,system-ui,sans-serif}
+.del{border:0;background:none;width:44px;height:44px;flex:none;font-size:18px;color:var(--soft);opacity:0}
+.row:hover .del,.row:focus-within .del,.del:focus-visible{opacity:1}
+.pad{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin-top:4px}
+.keys{display:flex;flex-wrap:wrap;gap:2px;margin-left:-10px}
+.keys button{border:0;background:none;border-radius:6px;min-width:44px;height:44px;padding:0 10px;font-size:17px;flex:none}
+.keys button:hover{background:var(--fill)}
+.keys .nav,.keys #more{color:var(--soft)}
+.keys #more{font-size:14px}
+.photo{display:flex;gap:16px;align-items:center;margin-top:12px}
+.photo img{max-width:120px;max-height:120px;border-radius:4px}
+.file{position:relative;display:inline-flex;align-items:center}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
 /* odpowiedz */
-#out{border-top:4px solid var(--red);padding-top:16px}
-.step{padding:12px 0;border-bottom:1.5px solid var(--grid);display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px}
-.step svg{width:22px;height:22px;margin-top:4px}
-.step .z{font-size:19px;color:var(--pen);overflow-x:auto;overflow-y:hidden;padding:3px 0}
-.step p{grid-column:2;font-size:16px}
-.blad p,.brak p{color:var(--red)}
-.blad .z{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:7px;padding-bottom:9px}
-.hint{background:var(--mark);padding:14px 16px;border-radius:6px;margin-top:16px}
-details{margin-top:14px;border:1.5px solid var(--line);border-radius:8px;padding:0 16px}
-summary{padding:12px 0;font:600 16px Lexend,sans-serif;cursor:pointer}
+.step{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px}
+.step svg{width:15px;height:15px;margin-top:9px}
+.step .z{font-size:18px;overflow-x:auto;overflow-y:hidden;padding:3px 0}
+.step p{grid-column:2;font-size:15px}
+.ok p{color:var(--soft)}
+.blad .z,.blad p,.brak p{color:var(--red)}
+.hint{margin-top:28px}
+details{margin-top:20px;border-block:1px solid var(--line)}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
 details li,#talk p{margin-bottom:10px;overflow-x:auto;overflow-y:hidden}
-details ol{padding-left:22px;margin:0 0 8px}
-.tag{display:inline-block;font-size:14px;border:1.5px solid var(--red);color:var(--red);border-radius:5px;padding:1px 8px;margin-bottom:10px}
-#talk .me{color:var(--pen);font-weight:600;margin-top:14px}
-#askf{display:flex;gap:8px;margin-top:16px}
-#askf input,#code{flex:1;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:16px "Source Sans 3",sans-serif;padding:8px 12px;min-height:44px}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.keys{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.keys button{height:44px}.task{grid-template-columns:minmax(0,1fr)}.task .btn{justify-self:start}[role=tab]{padding-inline:13px}}
+details ol{padding-left:20px;margin:0 0 8px}
+#talk .me{font-weight:600;margin-top:20px}
+#askf{display:flex;gap:16px;margin-top:20px}
+#askf input,#code{flex:1;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:16px Inter,sans-serif;padding:8px 0;min-height:44px;border-radius:0}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:48px}}
+@media(max-width:600px){.keys button{min-width:40px;padding:0 8px}.task{grid-template-columns:minmax(0,1fr)}.task .btn{justify-self:start}}
+@media(hover:none){.del{opacity:1}}
 </style></head><body>
 <header><div class="in">
 <h1>Matura z matematyki</h1>
-<p>Rozwiąż arkusz, a gdy coś nie wychodzi, zobacz, w którym kroku jest błąd.</p>
 <div role="tablist" aria-label="Zakładki"><button role="tab" id="t-arkusze" aria-controls="arkusze-p">Arkusze</button><button role="tab" id="t-pomoc" aria-controls="pomoc-p">Pomoc w zadaniu</button></div>
 </div></header>
 <main class="in">
 <section id="arkusze-p" role="tabpanel" aria-labelledby="t-arkusze" hidden>
 <div class="seg" id="seg"><button data-l="p">Podstawa</button><button data-l="r">Rozszerzenie</button></div>
 <div class="sheet" id="sheet"></div>
-<div class="slot"><h3>Tu trafią Twoje arkusze</h3><p>Każdy dostanie plik PDF do pobrania i listę zadań z przyciskiem „Pomoc w zadaniu”, takim jak wyżej.</p></div>
+<p class="slot">Tu trafią kolejne arkusze, z plikiem PDF do pobrania.</p>
 </section>
 <section id="pomoc-p" role="tabpanel" aria-labelledby="t-pomoc" hidden>
 <div class="cols">
 <div>
-<h2>Treść zadania</h2>
+<h2 class="lab">Treść zadania</h2>
 <div id="given" style="margin-top:8px"></div>
 <div id="own"><div class="kr" id="rows-z" style="margin-top:8px"></div></div>
-<div class="acts"><button class="btn" id="other">Wpisz inne zadanie</button><button class="btn" id="add-zx">+ tekst</button><button class="btn" id="add-zm">+ wzór</button></div>
-<h2 style="margin-top:28px">Twoje rozwiązanie</h2>
-<p class="note">Znak / robi ułamek, ^ potęgę, a strzałka → wychodzi z ułamka. Enter dodaje linijkę.</p>
+<div class="acts"><button class="btn" id="other">Inne zadanie</button><button class="btn" id="add-zx">+ tekst</button><button class="btn" id="add-zm">+ wzór</button></div>
+<h2 class="lab" style="margin-top:40px">Twoje rozwiązanie</h2>
 <div class="pad"><div class="keys" id="keys" role="toolbar" aria-label="Znaki matematyczne"></div></div>
 <div class="kr" id="rows-r"></div>
-<div class="acts"><button class="btn" id="add-m">+ wzór</button><button class="btn" id="add-x">+ tekst</button><label class="btn file" id="photo-l" hidden>Dodaj zdjęcie<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label><button class="btn" id="clear">Wyczyść</button><button class="btn" id="undo" hidden>Cofnij</button></div>
+<div class="acts"><button class="btn" id="add-m">+ wzór</button><button class="btn" id="add-x">+ tekst</button><label class="btn file" id="photo-l" hidden>Zdjęcie<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label><button class="btn" id="clear">Wyczyść</button><button class="btn" id="undo" hidden>Cofnij</button></div>
 <div class="photo" id="prev" hidden><img alt="Zdjęcie rozwiązania"><button class="btn" id="nophoto">Usuń zdjęcie</button></div>
 <div class="acts" style="margin-top:20px"><button class="btn main" id="go">Znajdź błąd</button><button class="btn" id="stop" hidden>Przerwij</button></div><p class="note" id="msg" role="status" style="margin-top:8px"></p><form class="acts" id="codef" hidden><input id="code" type="password" aria-label="Kod dostępu" placeholder="Kod dostępu" autocomplete="off"><button class="btn">Zapisz kod</button></form>
 </div>
@@ -142,11 +136,11 @@ POPRAWA@@Wykres jest nad osią lub na niej na lewo od $2$ i na prawo od $3$.
 POPRAWA@@Odpowiedź: $x\\in(-\\infty,2]\\cup[3,\\infty)$.
 CWICZ@@Nierówności kwadratowe ze szkicem paraboli`;
 const KEYS=[['a/b','\\frac{#@}{#?}','Ułamek',1],['x²','#@^2','Kwadrat'],['xⁿ','#@^{#?}','Potęga'],['x₁','#@_{#?}','Indeks dolny'],['√','\\sqrt{#0}','Pierwiastek'],['ⁿ√','\\sqrt[#?]{#0}','Pierwiastek dowolnego stopnia'],['≤','\\le','Mniejsze lub równe'],['≥','\\ge','Większe lub równe'],['≠','\\ne','Różne'],['±','\\pm','Plus minus'],['·','\\cdot','Razy'],['|x|','\\left|#0\\right|','Wartość bezwzględna'],['Δ','\\Delta','Delta'],['π','\\pi','Pi'],['α','\\alpha','Alfa'],['∞','\\infty','Nieskończoność'],['∈','\\in','Należy do'],['∪','\\cup','Suma zbiorów'],['ℝ','\\mathbb{R}','Liczby rzeczywiste'],['⇒','\\Rightarrow','Wynika'],['°','^{\\circ}','Stopnie'],['sin','\\sin','Sinus'],['cos','\\cos','Cosinus'],['tg','\\operatorname{tg}','Tangens'],['log','\\log_{#?}','Logarytm'],['lim','\\lim_{x\\to #?}','Granica'],['{ układ','\\begin{cases}#?\\\\#?\\end{cases}','Układ równań']];
-let st={tab:'',lvl:'p',task:'p1',z:[{t:'x',v:''}],r:DEMO.map(o=>({...o})),ans:DEMOANS,demo:true,talk:[]},photo=null,last=null,old=null,ctl=null,sample=null;
+let st={tab:'',lvl:'p',task:'',z:[{t:'x',v:''}],r:[{t:'m',v:''}],ans:'',demo:false,talk:[]},photo=null,last=null,old=null,ctl=null,sample=null;
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 // telefon: własna klawiatura matematyczna zamiast systemowej
 const kbd=on=>{const k=window.mathVirtualKeyboard;if(!TOUCH||!k)return;if(on){k.layouts=['numeric','alphabetic'];k.show({animate:true});document.body.style.paddingBottom='250px'}else{k.hide();document.body.style.paddingBottom=''}};
-const load=s=>{if(s&&Array.isArray(s.r)&&Array.isArray(s.z))st={...st,...s}};
+const load=s=>{if(s&&Array.isArray(s.r)&&Array.isArray(s.z)&&!s.demo)st={...st,...s}};
 try{load(JSON.parse(localStorage.getItem('pomoc-v1')))}catch{}
 const save=()=>{try{localStorage.setItem('pomoc-v1',JSON.stringify(st))}catch{}window.claude?.hot?.snapshot?.(()=>st)};
 const task=()=>TASKS.find(t=>t.id===st.task);
@@ -159,7 +153,7 @@ function editor(box,k){
   box.replaceChildren(...st[k].map((o,i)=>{
     const d=document.createElement('div');d.className='row';d.innerHTML=`<i>${i+1}</i>`;
     let f;
-    if(o.t==='m'&&MF){f=new MF();f.value=o.v;f.mathVirtualKeyboardPolicy=TOUCH?'sandboxed':'manual';f.setAttribute('aria-label','Wzór, linijka '+(i+1));
+    if(o.t==='m'&&MF){f=new MF();f.value=o.v;if(k==='r'&&!i)f.placeholder='\\text{Pierwszy krok}';f.mathVirtualKeyboardPolicy=TOUCH?'sandboxed':'manual';f.setAttribute('aria-label','Wzór, linijka '+(i+1));
       f.addEventListener('mount',()=>{f.menuItems=[];f.smartMode=false})}
     else{f=document.createElement('input');f.type='text';f.value=o.v;f.placeholder=k==='z'?'Przepisz treść zadania':'Komentarz, założenia, odpowiedź';f.setAttribute('aria-label','Tekst, linijka '+(i+1))}
     f.id=k+'-'+i;
@@ -182,20 +176,21 @@ function put(l){
   if(!last?.isConnected||!last.insert){let i=st.r.findIndex(o=>o.t==='m');if(i<0){st.r.push({t:'m',v:''});draw();i=st.r.length-1}last=$('r-'+i)}
   last.focus();last.insert(l,{focus:true,selectionMode:'placeholder'});last.dispatchEvent(new Event('input',{bubbles:true}));
 }
-$('keys').innerHTML='<button class="nav" data-c="moveToPreviousChar" aria-label="W lewo">←</button><button class="nav" data-c="moveToNextChar" aria-label="W prawo, wyjdź z ułamka">→</button>'+KEYS.map((k,i)=>`<button data-i="${i}" title="${k[2]}" aria-label="${k[2]}">${k[3]?tex('\\frac{a}{b}'):k[0]}</button>`).join('');
+const MAIN=['Ułamek','Potęga','Pierwiastek','Mniejsze lub równe','Większe lub równe'];
+$('keys').innerHTML='<button class="nav" data-c="moveToPreviousChar" aria-label="W lewo">←</button><button class="nav" data-c="moveToNextChar" aria-label="W prawo, wyjdź z ułamka">→</button>'+KEYS.map((k,i)=>`<button data-i="${i}"${MAIN.includes(k[2])?'':' data-x hidden'} title="${k[2]}" aria-label="${k[2]}">${k[3]===1?tex('\\frac{a}{b}'):k[0]}</button>`).join('')+'<button id="more" aria-expanded="false">Więcej</button>';
 $('keys').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});
 $('keys').addEventListener('mousedown',e=>e.preventDefault());
-$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){last?.executeCommand?.(b.dataset.c);last?.focus()}else put(KEYS[b.dataset.i][1])});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='more'){const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.textContent=o?'Mniej':'Więcej';for(const x of $('keys').querySelectorAll('[data-x]'))x.hidden=!o}else if(b.dataset.c){last?.executeCommand?.(b.dataset.c);last?.focus()}else put(KEYS[b.dataset.i][1])});
 
 function given(){const t=task();$('own').hidden=!!t;$('add-zx').hidden=$('add-zm').hidden=!!t;$('other').hidden=!t;$('given').innerHTML=t?`<p class="note">${t.l==='p'?'Podstawa':'Rozszerzenie'}, przykładowe zadanie ${t.n}, ${t.pts} pkt</p><p>${rich(t.z)}</p>`:''}
 function sheets(){for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
-  $('sheet').innerHTML=`<h2>Arkusz przykładowy</h2><p class="note" style="margin:4px 0 16px">Trzy zadania na pokaz, ułożone do tego prototypu.</p>`+TASKS.filter(t=>t.l===st.lvl).map(t=>`<div class="task"><div><b>Zadanie ${t.n}</b> <span class="note">(0–${t.pts} pkt)</span><p>${rich(t.z)}</p></div><button class="btn" data-t="${t.id}">Pomoc w zadaniu</button></div>`).join('')}
+  $('sheet').innerHTML=`<h2>Arkusz przykładowy</h2><p class="note" style="margin:4px 0 16px">Trzy zadania na pokaz.</p>`+TASKS.filter(t=>t.l===st.lvl).map(t=>`<div class="task"><div><b>Zadanie ${t.n}</b> <span class="note">(0–${t.pts} pkt)</span><p>${rich(t.z)}</p></div><button class="btn" data-t="${t.id}">Pomoc w zadaniu</button></div>`).join('')}
 function show(){const h=location.hash==='#arkusze'?'arkusze':location.hash==='#pomoc'?'pomoc':st.tab||'pomoc';st.tab=h;for(const n of['arkusze','pomoc']){$(n+'-p').hidden=n!==h;$('t-'+n).setAttribute('aria-selected',n===h);$('t-'+n).tabIndex=n===h?0:-1}}
 const go=n=>{st.tab=n;save();if(location.hash!=='#'+n)location.hash=n;show()};
 for(const n of['arkusze','pomoc']){$('t-'+n).onclick=()=>go(n);$('t-'+n).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const m=n==='pomoc'?'arkusze':'pomoc';go(m);$('t-'+m).focus()}}}
 addEventListener('hashchange',show);
 
-const IC={ok:'<svg viewBox="0 0 22 22" role="img" aria-label="Dobrze"><path d="M3 12l5 6L19 4" fill="none" stroke="var(--pen)" stroke-width="2.6" stroke-linecap="round"/></svg>',blad:'<svg viewBox="0 0 22 22" role="img" aria-label="Błąd"><path d="M4 4l14 14M18 4L4 18" stroke="var(--red)" stroke-width="2.8" stroke-linecap="round"/></svg>',brak:'<svg viewBox="0 0 22 22" role="img" aria-label="Brakuje lub niejasne"><path d="M6 7q0-4 5-4t5 4q0 3-5 5v3M11 19v.2" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linecap="round"/></svg>'};
+const IC={ok:'<svg viewBox="0 0 22 22" role="img" aria-label="Dobrze"><path d="M3 12l5 6L19 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',blad:'<svg viewBox="0 0 22 22" role="img" aria-label="Błąd"><path d="M4 4l14 14M18 4L4 18" stroke="var(--red)" stroke-width="2.8" stroke-linecap="round"/></svg>',brak:'<svg viewBox="0 0 22 22" role="img" aria-label="Brakuje lub niejasne"><path d="M6 7q0-4 5-4t5 4q0 3-5 5v3M11 19v.2" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linecap="round"/></svg>'};
 function parse(s){const a={steps:[],fix:[],drill:[]};for(const l of s.split('\n')){const p=l.trim().split('@@').map(x=>x.trim());
   if(p[0]==='WERDYKT'&&p.length>2)a.v=p[1],a.sum=p.slice(2).join(' ');
   else if(p[0]==='PUNKTY'&&p.length>2)a.pts=p;
@@ -203,9 +198,9 @@ function parse(s){const a={steps:[],fix:[],drill:[]};for(const l of s.split('\n'
   else if(p[0]==='PODPOWIEDZ')a.hint=p[1];else if(p[0]==='POPRAWA')a.fix.push(p[1]||'');else if(p[0]==='CWICZ')a.drill.push(p[1]||'')}return a}
 function answer(done=true){
   const open=$('fix')?.open;
-  if(!st.ans){$('res').innerHTML='<h2>Tu zobaczysz swój błąd</h2><p style="margin-top:8px">Wpisz rozwiązanie i naciśnij „Znajdź błąd”. Najpierw dostaniesz podpowiedź, a pełną poprawkę odsłonisz, kiedy chcesz.</p>';$('askf').hidden=true;$('talk').replaceChildren();return}
+  if(!st.ans){$('res').innerHTML='<p class="note">Wpisz zadanie i swoje rozwiązanie. Tu pojawi się błędny krok i podpowiedź.</p><button class="btn" id="demo" style="color:var(--ink);text-decoration:underline;text-underline-offset:4px">Zobacz przykład</button>';$('demo').onclick=()=>{keep();Object.assign(st,{task:'p1',r:DEMO.map(o=>({...o})),ans:DEMOANS,demo:true,talk:[],fromPhoto:false});all();save()};$('askf').hidden=true;$('talk').replaceChildren();return}
   const a=parse(st.ans);
-  $('res').innerHTML=(st.demo?'<span class="tag">Gotowy przykład odpowiedzi</span>':'')+`<h2>${rich(a.sum||(done?'Nie udało się odczytać odpowiedzi':'Sprawdzam…'))}</h2>`+(a.pts?`<p class="note" style="margin-top:6px">Szacunkowo ${esc(a.pts[1])} z ${esc(a.pts[2])} pkt${a.pts[3]?': '+rich(a.pts[3]):''}. To nie jest oficjalna ocena.</p>`:'')
+  $('res').innerHTML=(st.demo?'<p class="note" style="margin-bottom:6px">Przykład</p>':'')+`<h2>${rich(a.sum||(done?'Nie udało się odczytać odpowiedzi':'Sprawdzam…'))}</h2>`+(a.pts?`<p class="note" style="margin-top:6px">Szacunkowo ${esc(a.pts[1])} z ${esc(a.pts[2])} pkt${a.pts[3]?': '+rich(a.pts[3]):''}. To nie jest oficjalna ocena.</p>`:'')
   +a.steps.map(s=>`<div class="step ${s.s}">${IC[s.s]}<div class="z">${s.t==='m'?tex(s.v):rich(s.v)}</div>${s.c?`<p>${rich(s.c)}</p>`:''}</div>`).join('')
   +(a.hint?`<div class="hint"><h3>Podpowiedź</h3><p>${rich(a.hint)}</p></div>`:'')
   +(a.fix.length?`<details id="fix"${open?' open':''}><summary>Pokaż, jak to poprawić</summary><ol>${a.fix.map(f=>`<li>${rich(f)}</li>`).join('')}</ol></details>`:'')
