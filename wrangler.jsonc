@@ -1,0 +1,13 @@
+{
+  "name": "tryknothe",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  // Zmiana modelu AI = zmiana jednej linijki tutaj.
+  "vars": {
+    "MODEL": "@cf/openai/gpt-oss-120b",
+    "MODEL_ZDJECIA": "@cf/google/gemma-4-26b-a4b-it"
+  }
+  // Kod dostępu to sekret KOD_DOSTEPU w panelu Cloudflare. Nie wpisuj go tutaj.
+}
