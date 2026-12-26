@@ -33,7 +33,10 @@ export default {
       last.content = [{ type: 'text', text: last.content }, { type: 'image_url', image_url: { url: body.image } }];
     }
     try {
-      const out = readAnswer(await env.AI.run(body.image ? env.MODEL_ZDJECIA : env.MODEL, { messages, max_tokens: 6000, temperature: 0.2 }));
+      const opts = { messages, max_tokens: 6000, temperature: 0.2 };
+      // Bez tego model od zdjęć „myśli” kilka minut i strona nie doczeka się odpowiedzi.
+      if (body.image) opts.chat_template_kwargs = { enable_thinking: false };
+      const out = readAnswer(await env.AI.run(body.image ? env.MODEL_ZDJECIA : env.MODEL, opts));
       return out.text ? json(out) : json({ error: 'empty' }, 502);
     } catch (e) {
       console.error('AI', e?.message);
