@@ -15,6 +15,12 @@ Wrzuć plik PDF do właściwego folderu, np. `public/arkusze/podstawa/proste/`. 
 - `podstawa-prosty-01-klucz.pdf` doda przy nim link „Klucz”.
 - Jeden plik może mieć najwyżej 25 MB.
 
+Odhaczone arkusze pamięta tylko przeglądarka danej osoby (`arkusze-zrobione` w localStorage).
+
+## Licznik do matury
+
+Daty są w tablicy `EXAMS` w `public/index.html`. Po ostatniej dacie licznik sam znika. Na kolejny rok wpisz nowe daty z komunikatu CKE.
+
 ## Uruchomienie na Cloudflare
 
 1. Załóż darmowe konto na https://dash.cloudflare.com. Zostań na planie Free.

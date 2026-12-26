@@ -28,6 +28,10 @@ main section:focus{outline:0}
 .hi h1{text-wrap:balance;font-size:clamp(36px,5.2vw,54px);font-weight:600;line-height:1.12;letter-spacing:-.02em;margin-bottom:28px}
 .hi>p{max-width:460px}
 .hi p+p{margin-top:12px}
+.hi .des{margin:0 0 28px}
+.des a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.des a:hover{color:var(--acc)}
+.hi .note+.note{margin-top:4px}
 .u{position:relative;display:inline-block}
 .u svg{position:absolute;left:-2%;top:88%;width:104%;height:.28em;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;overflow:visible}
 .dirs{list-style:none;margin:36px 0 32px;padding:0}
@@ -71,6 +75,16 @@ button:disabled{opacity:.5;cursor:default}
 .task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 32px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
 .task b{font-weight:600}
 .slot{padding:20px 0;border-top:1px solid var(--line);color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:12px;min-height:44px}
+.tools .btn{color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:#555}
+.tools .btn:hover{color:var(--acc)}
+.nm{position:relative;justify-self:start}
+.nm svg{position:absolute;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible;pointer-events:none}
+.nm .tick{width:30px;height:26px;left:calc(100% + 10px);top:-4px;display:none}
+.nm .ring{width:180px;height:44px;left:50%;top:50%;transform:translate(-50%,-50%);stroke-width:2}
+.done b{color:var(--soft)}
+.done .tick{display:block}
+.task .don{min-width:66px;text-align:left}
 /* edytor */
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:72px;align-items:start}
 .row{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
@@ -138,12 +152,15 @@ details ol{padding-left:20px;margin:0 0 8px}
 <li><a href="/pomoc" data-go="pomoc">Pomoc w zadaniu</a><span>utknąłeś? zobacz, gdzie jest błąd</span></li>
 <li><a href="/liczenie" data-go="liczenie">Liczenie</a><span>rozgrzewka bez kalkulatora</span></li>
 </ul>
+<p class="des">Nie widzisz tej funkcji? Wrzuć wzór do <a href="https://www.desmos.com/calculator?lang=pl" target="_blank" rel="noopener">Desmosa<span class="sr"> (otwiera się w nowej karcie)</span></a> i zobacz, jak wygląda. Mega sprawa. <span class="note">To osobna, zewnętrzna strona.</span></p>
 <p class="note">Arkusze są nieoficjalne, CKE nie ma z nimi nic wspólnego. Pomoc w zadaniu działa na hasło.</p>
+<p class="note" id="dni" hidden></p>
 </div>
 </section>
 <section id="arkusze-p" tabindex="-1" hidden><h1 class="sr">Arkusze</h1>
 <div class="seg" id="seg"><button data-l="p">Podstawa</button><button data-l="r">Rozszerzenie</button></div>
 <div class="seg" id="dif"><button data-d="proste">Proste</button><button data-d="srednie">Średnie</button><button data-d="ciezkie">Ciężkie</button></div>
+<div class="tools" id="tools" hidden><span class="note" id="ile"></span><button class="btn" id="losuj">Losuj arkusz</button><span class="note" id="los" role="status"></span></div>
 <div class="sheet" id="sheet"></div>
 </section>
 <section id="pomoc-p" tabindex="-1" hidden><h1 class="sr">Pomoc w zadaniu</h1>
@@ -249,17 +266,54 @@ $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function given(){const t=task();$('own').hidden=!!t;$('add-zx').hidden=$('add-zm').hidden=!!t;$('other').hidden=!t;$('given').innerHTML=t?`<p class="note">${t.l==='p'?'Podstawa':'Rozszerzenie'}, przykładowe zadanie ${t.n}, ${t.pts} pkt</p><p>${rich(t.z)}</p>`:''}
 // Lista plików z folderów public/arkusze, tworzy ją arkusze.mjs przy każdym wdrożeniu.
 let LISTA={};
-function sheets(){const d=st.dif||'proste',g=LISTA[st.lvl==='r'?'rozszerzenie':'podstawa']||{},l=g[d]||[];
+// Zrobione arkusze pamięta tylko ta przeglądarka.
+let DONE=new Set;try{DONE=new Set(JSON.parse(localStorage.getItem('arkusze-zrobione'))||[])}catch{}
+const TICK='<svg class="tick" viewBox="0 0 30 26" role="img" aria-label="zrobione"><path d="M2.9 13.0Q6.0 17.5 7.5 19.8Q9.0 22.1 11.3 19.6Q13.6 17.1 15.8 14.6Q18.1 12.1 20.4 9.6Q22.7 7.0 25.0 4.4L27.3 1.8"/></svg>';
+const RING='<svg class="ring" viewBox="0 0 180 44" aria-hidden="true"><path d="M28.4 8.7Q35.2 7.4 39.0 7.0Q42.8 6.5 46.9 6.2Q51.0 5.8 55.3 5.5Q59.7 5.1 64.0 4.8Q68.4 4.4 72.8 4.2Q77.2 4.0 81.6 3.8Q86.1 3.7 90.7 3.7Q95.4 3.7 100.2 3.9Q105.0 4.1 109.7 4.5Q114.4 4.9 119.0 5.5Q123.6 6.0 127.9 6.5Q132.3 7.0 136.2 7.5Q140.2 8.0 143.9 8.6Q147.5 9.1 150.7 9.7Q154.0 10.3 156.9 11.1Q159.8 11.8 162.4 12.7Q165.0 13.6 167.3 14.6Q169.6 15.6 171.4 16.7Q173.2 17.7 174.3 18.7Q175.4 19.8 175.8 20.8Q176.3 21.8 176.1 22.8Q175.9 23.8 175.2 24.8Q174.5 25.7 173.3 26.7Q172.1 27.7 170.3 28.7Q168.4 29.7 165.9 30.7Q163.4 31.7 160.5 32.7Q157.5 33.6 154.2 34.5Q151.0 35.3 147.6 36.0Q144.3 36.7 140.8 37.2Q137.2 37.8 133.4 38.2Q129.6 38.7 125.3 39.1Q121.0 39.5 116.4 39.8Q111.7 40.0 106.9 40.2Q102.1 40.3 97.2 40.3Q92.3 40.3 87.4 40.3Q82.5 40.2 77.6 40.2Q72.7 40.2 67.9 40.2Q63.0 40.2 58.3 40.1Q53.6 40.0 49.2 39.7Q44.8 39.3 40.7 38.7Q36.7 38.1 32.9 37.4Q29.2 36.7 25.8 35.9Q22.5 35.1 19.6 34.3Q16.6 33.4 14.1 32.4Q11.6 31.5 9.4 30.4Q7.3 29.4 5.7 28.3Q4.1 27.2 3.1 26.1Q2.1 25.0 1.8 23.9Q1.4 22.8 1.6 21.7Q1.8 20.5 2.5 19.4Q3.2 18.3 4.6 17.2Q5.9 16.2 7.8 15.1Q9.8 14.0 12.4 12.9Q15.0 11.8 18.1 10.7Q21.1 9.7 24.5 8.8Q27.9 7.9 31.6 7.1Q35.2 6.4 39.0 5.7Q42.9 5.0 47.1 4.5Q51.3 3.9 55.8 3.5L60.3 3.0"/></svg>';
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Kreśli ścieżkę jak ołówkiem i zwraca czas trwania w ms.
+function pencil(p,delay=0,speed=.55){const l=p.getTotalLength();if(CALM||!l)return 0;const d=Math.max(90,l/speed);
+  p.style.strokeDasharray=l;p.animate([{strokeDashoffset:l,opacity:0},{opacity:1,offset:.02},{strokeDashoffset:0,opacity:1}],{duration:d,delay,fill:'backwards',easing:'ease-out'}).finished.then(()=>p.style.strokeDasharray='',()=>{});return d}
+const count=()=>{const all=Object.values(LISTA).flatMap(x=>Object.values(x).flat());$('tools').hidden=!all.length;$('ile').textContent=`Zrobione: ${all.filter(a=>DONE.has(a.plik)).length} z ${all.length}`};
+function mark(row){const k=row.dataset.p,on=!DONE.has(k);on?DONE.add(k):DONE.delete(k);try{localStorage.setItem('arkusze-zrobione',JSON.stringify([...DONE]))}catch{}
+  row.classList.toggle('done',on);row.querySelector('.don').textContent=on?'Cofnij':'Zrobione';if(on)pencil(row.querySelector('.tick path'),0,.15);count()}
+let drawn='';
+$('losuj').onclick=()=>{const all=[...$('sheet').querySelectorAll('[data-p]')],left=all.filter(x=>!DONE.has(x.dataset.p));let pool=left.length?left:all;
+  if(!pool.length)return;if(pool.length>1)pool=pool.filter(x=>x.dataset.p!==drawn);
+  const row=pool[Math.floor(Math.random()*pool.length)];drawn=row.dataset.p;$('sheet').querySelector('.ring')?.remove();
+  row.querySelector('.nm').insertAdjacentHTML('beforeend',RING);pencil(row.querySelector('.ring path'),CALM?0:200,.6);
+  $('los').textContent=(left.length?'Robisz: ':'Wszystkie zrobione, więc powtórka: ')+row.querySelector('b').textContent;
+  row.scrollIntoView({block:'center',behavior:CALM?'auto':'smooth'});row.querySelector('a').focus({preventScroll:true})};
+function sheets(){count();$('los').textContent='';const d=st.dif||'proste',g=LISTA[st.lvl==='r'?'rozszerzenie':'podstawa']||{},l=g[d]||[];
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
   for(const b of $('dif').children)b.setAttribute('aria-pressed',b.dataset.d===d);
-  $('sheet').innerHTML=(l.length?'<p class="note" style="margin-bottom:16px">Nieoficjalne arkusze ćwiczeniowe w układzie matury, nie są od CKE. W kluczach mogą być błędy.</p>'+l.map(a=>`<div class="task"><b>${esc(a.nazwa)}</b><div class="acts" style="margin:0"><a class="btn" href="${esc(a.plik)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, otwórz PDF">Arkusz</a>${a.odpowiedzi?`<a class="btn" href="${esc(a.odpowiedzi)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, klucz odpowiedzi PDF">Klucz</a>`:''}</div></div>`).join(''):'<p class="slot">Tu pojawią się arkusze.</p>')
+  $('sheet').innerHTML=(l.length?'<p class="note" style="margin-bottom:16px">Nieoficjalne arkusze ćwiczeniowe w układzie matury, nie są od CKE. W kluczach mogą być błędy.</p>'+l.map(a=>`<div class="task${DONE.has(a.plik)?' done':''}" data-p="${esc(a.plik)}"><div class="nm"><b>${esc(a.nazwa)}</b>${TICK}</div><div class="acts" style="margin:0"><a class="btn" href="${esc(a.plik)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, otwórz PDF">Arkusz</a>${a.odpowiedzi?`<a class="btn" href="${esc(a.odpowiedzi)}" target="_blank" rel="noopener" aria-label="${esc(a.nazwa)}, klucz odpowiedzi PDF">Klucz</a>`:''}<button class="btn don">${DONE.has(a.plik)?'Cofnij':'Zrobione'}</button></div></div>`).join(''):'<p class="slot">Tu pojawią się arkusze.</p>')
   +(Object.values(g).some(x=>x.length)?'':`<h2 style="margin-top:20px">Zadania na próbę</h2><p class="note" style="margin:4px 0 16px">Znikną, gdy dojdą arkusze.</p>`+TASKS.filter(t=>t.l===st.lvl).map(t=>`<div class="task"><div><b>Zadanie ${t.n}</b> <span class="note">(0–${t.pts} pkt)</span><p>${rich(t.z)}</p></div><button class="btn" data-t="${t.id}">Pomoc w zadaniu</button></div>`).join(''))}
 fetch('/arkusze/lista.json').then(r=>r.ok?r.json():{}).then(d=>{LISTA=d;sheets()}).catch(()=>{});
 // Podstrony: / (start), /arkusze, /pomoc, /liczenie. Wszystkie są w tym pliku.
 const PAGES={start:'',arkusze:'Arkusze',pomoc:'Pomoc w zadaniu',liczenie:'Liczenie'};
 const page=()=>{const n=location.pathname.replace(/\//g,'');return n in PAGES?n:'start'};
+// Szkice na stronie głównej rysują się raz, po pierwszym wejściu.
+let sketched=false;
+function sketch(){if(sketched)return;sketched=true;if(CALM)return;
+  pencil($('start-p').querySelector('.u path'),500,.4);
+  // na telefonie szkice są niżej, więc czekają, aż ktoś do nich zjedzie
+  const art=$('start-p').querySelector('.art');for(const el of art.children)el.style.visibility='hidden';
+  new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();drawArt(art)}},{threshold:.25}).observe(art.querySelector('.a-par'))}
+function drawArt(art){[...art.children].forEach((el,i)=>{el.style.visibility='';let t=300+i%4*350;
+    if(el.tagName==='SPAN'){el.animate([{clipPath:'inset(-10% 100% -10% 0)'},{clipPath:'inset(-10% 0 -10% 0)'}],{duration:1100,delay:900+i%4*600,fill:'backwards',easing:'linear'});return}
+    for(const p of el.querySelectorAll('path')){
+      if(p.classList.contains('dash')){p.animate([{opacity:0},{opacity:1}],{duration:500,delay:t,fill:'backwards'});continue}
+      // każda kreska osobno, jedna po drugiej
+      const parts=p.getAttribute('d').split(/(?=M)/).map(d=>{const c=p.cloneNode();c.setAttribute('d',d);p.before(c);return c});p.remove();
+      for(const c of parts)t+=pencil(c,t)+40}})}
+// Terminy z komunikatu CKE z 20 sierpnia 2026 r. Po nich licznik znika.
+const EXAMS=[['2027-05-05','matury z matmy','Matura z matmy'],['2027-05-11','rozszerzenia z matmy','Rozszerzenie z matmy']];
+function days(){const now=new Date().toLocaleDateString('sv',{timeZone:'Europe/Warsaw'}),e=EXAMS.find(x=>x[0]>=now),n=e&&(Date.parse(e[0])-Date.parse(now))/864e5;
+  $('dni').hidden=!e;if(e)$('dni').textContent=n?`Do ${e[1]}: ${n} ${n===1?'dzień':'dni'}.`:`${e[2]} jest dzisiaj. Powodzenia!`}
+document.addEventListener('visibilitychange',days);days();
 function show(){const h=page();if(h!=='pomoc')kbd(false);for(const n in PAGES){$(n+'-p').hidden=n!==h;const t=$('t-'+n);if(t)n===h?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}
-  $('nav').hidden=h==='start';document.title=(PAGES[h]?PAGES[h]+' – ':'')+'Matura z matematyki'}
+  $('nav').hidden=h==='start';document.title=(PAGES[h]?PAGES[h]+' – ':'')+'Matura z matematyki';if(h==='start')sketch()}
 const go=n=>{if(page()!==(n||'start'))history.pushState(null,'','/'+n);show();scrollTo(0,0);
   if(n==='liczenie'&&!TOUCH)$('licz-a').focus();else $((n||'start')+'-p').focus({preventScroll:true})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go(a.dataset.go)});
@@ -295,7 +349,7 @@ const all=()=>{draw();given();sheets();answer()};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){st.lvl=b.dataset.l;sheets();save()}};
 $('dif').onclick=e=>{const b=e.target.closest('button');if(b){st.dif=b.dataset.d;sheets();save()}};
 function fresh(id){keep();st.task=id;st.r=[{t:'m',v:''}];st.z=[{t:'x',v:''}];st.ans='';st.demo=false;st.talk=[];setPhoto(null);all();save()}
-$('sheet').onclick=e=>{const b=e.target.closest('[data-t]');if(b){fresh(b.dataset.t);go('pomoc');scrollTo(0,0);foc('r',0)}};
+$('sheet').onclick=e=>{const m=e.target.closest('.don');if(m)return mark(m.closest('.task'));const b=e.target.closest('[data-t]');if(b){fresh(b.dataset.t);go('pomoc');scrollTo(0,0);foc('r',0)}};
 $('other').onclick=()=>{fresh('');foc('z',0)};
 $('clear').onclick=()=>{keep();st.r=[{t:'m',v:''}];st.ans='';st.demo=false;st.talk=[];setPhoto(null);draw();answer();save();foc('r',0)};
 $('undo').onclick=()=>{st=JSON.parse(old);old=null;$('undo').hidden=true;all();save()};
