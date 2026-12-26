@@ -113,6 +113,9 @@ dialog .pole+.sr+.note{margin-top:12px}
 .ile b{font:52px/1 Mynerve,cursive}
 #zgl-l .task{background:#241a13;border:1.5px solid var(--acc);border-radius:4px;padding:18px 20px;margin-bottom:14px}
 #zgl-l .task b{font-size:18px}
+.blok{margin-top:44px}
+.blok h2{font:28px/1.4 Mynerve,cursive;color:var(--acc);margin-bottom:10px}
+#zgl-l .blok .task{background:none;border-color:var(--line)}
 #zgl-l .done{background:var(--bg);border-color:var(--line)}
 #zgl-l details{border:0;margin-top:28px}
 #zgl-l summary{color:var(--soft);font-weight:400}
@@ -464,7 +467,7 @@ function transcript(s){const z=[],r=[];for(const l of s.split('\n')){const p=l.t
   return{z,r}}
 const ERR={bad_code:'Podaj kod dostępu.',not_granted:'Bez zgody na użycie Claude sprawdzanie nie zadziała. Odśwież stronę, aby zapytać ponownie.',rate_limited:'Limit zapytań się wyczerpał. Spróbuj później.',image_rejected:'Tego zdjęcia nie da się odczytać. Wybierz inne, JPG lub PNG.',session_expired:'Zaloguj się ponownie do Claude.',refused:'AI nie odpowiedziało na to pytanie. Zmień treść.',cancelled:'Przerwano.'};
 const busy=b=>{$('go').disabled=b;$('stop').hidden=!b;$('askf').querySelector('button').disabled=b};
-const fail=e=>{$('msg').textContent=ERR[e?.code]||'Coś się przerwało. Spróbuj jeszcze raz.'};
+const fail=e=>{$('msg').textContent=e?.msg||ERR[e?.code]||'Coś się przerwało. Spróbuj jeszcze raz.'};
 $('stop').onclick=()=>ctl?.abort();
 function ready(){const m=!lines('r')&&!photo?'Wpisz choć jedną linijkę rozwiązania'+($('photo-l').hidden?'.':' albo dodaj zdjęcie.'):!task()&&!lines('z')&&!photo?'Dopisz jeszcze treść zadania.':'';if(m)$('msg').textContent=m;return!m}
 async function readPhoto(){
@@ -498,11 +501,15 @@ const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 // Własny serwer: ta sama umowa co sample(), klucz zostaje po stronie serwera.
 const jpg=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)};
 const code=()=>{try{return localStorage.getItem('pomoc-kod')||''}catch{return''}};
+// Wspólny opis odmowy dla obu haseł (także w zgloszenia.js).
+function wrong(d){if(d?.numer)return`Za dużo błędnych haseł. Blokada do ${new Date(d.koniec).toLocaleString('pl',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Numer blokady: ${d.numer}. Podaj go osobie, od której masz hasło, to Cię odblokuje.`;
+  return d?.zostalo?`To hasło nie pasuje. ${d.zostalo===1?'Została 1 próba':`Zostały ${d.zostalo} próby`}, potem blokada na 24 godziny.`:''}
 async function server(input,o){
   const messages=typeof input==='string'?[{role:'user',content:input}]:input;
   let res;try{res=await fetch('/api/pomoc',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-kod':encodeURIComponent(code())},body:JSON.stringify({messages,image:o.images?.[0]?await jpg(o.images[0]):undefined})})}
   catch(e){throw{code:o.signal?.aborted?'cancelled':'upstream_error'}}
-  if(res.status===401){$('codef').hidden=false;$('code').focus();throw{code:'bad_code'}}
+  if(res.status===401){try{localStorage.removeItem('pomoc-kod')}catch{}$('codef').hidden=false;$('code').focus();throw{code:'bad_code',msg:wrong(await res.json().catch(()=>0))}}
+  if(res.status===423){try{localStorage.removeItem('pomoc-kod')}catch{}$('codef').hidden=true;throw{msg:wrong(await res.json().catch(()=>0))}}
   if(res.status===429)throw{code:'rate_limited'};if(!res.ok)throw{code:'upstream_error'};
   const d=await res.json();return{text:String(d.text||''),truncated:!!d.truncated}}
 $('codef').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('pomoc-kod',$('code').value.trim())}catch{}$('code').value='';$('codef').hidden=true;$('go').click()};

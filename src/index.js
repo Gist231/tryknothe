@@ -1,4 +1,4 @@
-import { reports } from './zgloszenia.js';
+import { guard, reports } from './zgloszenia.js';
 export { Zgloszenia } from './zgloszenia.js';
 
 // Pośrednik między stroną a modelem AI. Model wybiera się w wrangler.jsonc.
@@ -29,8 +29,9 @@ export default {
     if (path !== '/api/pomoc') return json({ error: 'not_found' }, 404);
     if (req.method === 'GET') return json({ ok: Boolean(env.KOD_DOSTEPU), photo: Boolean(env.MODEL_ZDJECIA) });
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
-    if (!env.KOD_DOSTEPU) return json({ error: 'not_configured' }, 503);
-    if (req.headers.get('x-kod') !== encodeURIComponent(env.KOD_DOSTEPU)) return json({ error: 'code' }, 401);
+    let no;
+    try { no = await guard(req, env, json, 'pomoc', 'x-kod', env.KOD_DOSTEPU); } catch (e) { console.error('HASLO', e?.message); return json({ error: 'server' }, 503); }
+    if (no) return no;
 
     const body = await req.json().catch(() => null);
     if (!valid(body)) return json({ error: 'bad_request' }, 400);

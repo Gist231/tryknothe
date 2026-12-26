@@ -25,6 +25,10 @@ Daty i godziny są w tablicy `EXAMS` w `public/index.html`. Po ostatnim egzamini
 
 Przycisk „Zgłoś błąd” zapisuje zgłoszenie w bazie na Cloudflare (`src/zgloszenia.js`). Czyta się je na https://tryknothe.com/zgloszenia, hasło to osobny sekret `HASLO_ZGLOSZENIA` (ustawia się go tak samo jak `KOD_DOSTEPU`). Bez niego strona jest zamknięta. Limity: 10 zgłoszeń na godzinę z jednej sieci, 200 na dobę, 2000 łącznie.
 
+## Blokada po błędnych hasłach
+
+Trzy różne błędne hasła blokują daną sieć na 24 godziny, osobno dla `KOD_DOSTEPU` i `HASLO_ZGLOSZENIA`. Blokady widać i zdejmuje się na https://tryknothe.com/zgloszenia, po numerze, który zablokowana osoba ma na ekranie. Adresu IP nie zapisujemy, tylko jego skrót. Jeśli zablokuje się sama strona zgłoszeń, wejdź z innej sieci (np. z internetu w telefonie) i odblokuj.
+
 ## Uruchomienie na Cloudflare
 
 1. Załóż darmowe konto na https://dash.cloudflare.com. Zostań na planie Free.

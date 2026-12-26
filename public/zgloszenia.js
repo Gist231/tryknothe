@@ -48,26 +48,35 @@ function item(z){
   a.append(pdf,b);d.append(l,a);return d;
 }
 // Skrót w nagłówku i liczba w tytule karty. Widać je tylko w przeglądarce, w której zapisano hasło.
+function forget(){try{localStorage.removeItem('zgloszenia-haslo')}catch{}$('t-zgloszenia').hidden=true}
 function shortcut(n){const a=$('t-zgloszenia');a.hidden=false;a.textContent=`Zgłoszenia: ${n}`;if(!$('zgloszenia-p').hidden)document.title=(n?`(${n}) `:'')+'Zgłoszenia, tryknothe'}
 const ICON='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#e8834a"/><path d="M16 6v12M16 24.5v.5" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>');
 function icon(on){let l=document.querySelector('link[rel=icon]');if(!l){if(!on)return;l=el('link');l.rel='icon';document.head.append(l)}l.href=on?ICON:'data:,'}
+// Sieci zablokowane po 3 błędnych hasłach. Numer widzi też zablokowana osoba.
+function block(z){
+  const d=el('div','task'),l=el('div'),a=el('div','acts'),b=el('button','btn','Odblokuj'),t=x=>new Date(x).toLocaleString('pl',{dateStyle:'medium',timeStyle:'short'});
+  l.append(el('b','',`Numer ${z.numer}`),el('p','note',`${z.gdzie==='pomoc'?'Pomoc w zadaniu':'Zgłoszenia'}, blokada do ${t(z.koniec)}`));
+  b.onclick=async()=>{b.disabled=true;const r=await call('PATCH',{odblokuj:z.numer},head()).catch(()=>null);if(r?.ok||r?.status===404)read();else{b.disabled=false;b.textContent='Nie wyszło, jeszcze raz'}};
+  a.append(b);d.append(l,a);return d;
+}
 async function read(){
   const out=$('zgl-l'),say=$('zgl-m');icon(true);say.textContent='Wczytuję…';
   try{
     const r=await call('GET',null,head());
-    if(r.status===401){out.replaceChildren();$('zgl-n').hidden=true;say.textContent=code()?'To hasło nie pasuje.':'Podaj hasło do zgłoszeń.';$('zgl-f').hidden=false;return}
+    if(r.status===401||r.status===423){forget();out.replaceChildren();$('zgl-n').hidden=true;say.textContent=wrong(await r.json())||'Podaj hasło do zgłoszeń.';$('zgl-f').hidden=r.status===423;return}
     if(r.status===503&&(await r.clone().json()).error==='not_configured'){out.replaceChildren();$('zgl-f').hidden=true;say.textContent='Zamknięte. Najpierw ustaw w Cloudflare sekret HASLO_ZGLOSZENIA.';return}
     if(!r.ok)throw 0;
-    const {lista}=await r.json(),open=lista.filter(z=>!z.gotowe),old=lista.filter(z=>z.gotowe);
+    const {lista,blokady}=await r.json(),open=lista.filter(z=>!z.gotowe),old=lista.filter(z=>z.gotowe);
     $('zgl-f').hidden=true;say.textContent=open.length?'Tyle czeka na sprawdzenie. Najnowsze są na górze.':'Czysto, nic nie czeka na sprawdzenie.';
     shortcut(open.length);
     $('zgl-n').hidden=false;$('zgl-n').querySelector('b').textContent=open.length;
     const box=el('details');box.append(el('summary','',`Załatwione (${old.length})`),...old.map(item));
-    out.replaceChildren(...open.map(item),...(old.length?[box]:[]));
+    const bl=el('div','blok');bl.append(el('h2','','Zablokowani'),...(blokady.length?blokady.map(block):[el('p','note','Nikt nie jest zablokowany.')]));
+    out.replaceChildren(...open.map(item),...(old.length?[box]:[]),bl);
   }catch{say.textContent='Nie udało się wczytać. Odśwież stronę.'}
 }
 $('zgl-f').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('zgloszenia-haslo',$('zgl-k').value.trim())}catch{}$('zgl-k').value='';read()};
 document.addEventListener('strona',e=>{if(e.detail==='zgloszenia')read();else icon(false)});
 if(!$('zgloszenia-p').hidden)read();
-else if(code())call('GET',null,head()).then(r=>r.ok?r.json():null).then(d=>{if(d)shortcut(d.lista.filter(z=>!z.gotowe).length)}).catch(()=>{});
+else if(code())call('GET',null,head()).then(r=>{if(r.status===401||r.status===423)forget();return r.ok?r.json():null}).then(d=>{if(d)shortcut(d.lista.filter(z=>!z.gotowe).length)}).catch(()=>{});
 }
